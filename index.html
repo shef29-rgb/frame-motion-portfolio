@@ -1439,6 +1439,61 @@
       pointer-events: none;
     }
 
+  
+
+    /* ================================================================
+       MOBILE PERFORMANCE PATCH
+       Keeps the existing FRAME layout, colours, ratios and animations.
+       It only reduces expensive blur/compositing work on touch devices.
+       ================================================================ */
+    @media (max-width: 760px) and (hover: none) and (pointer: coarse) {
+      /* Replace large blurred, moving ambient orbs with soft radial glows. */
+      .orb {
+        filter: none;
+        animation: none;
+        opacity: .16;
+      }
+      .orb.one {
+        background: radial-gradient(circle, rgba(150,115,255,.30) 0%, rgba(150,115,255,.10) 38%, transparent 72%);
+      }
+      .orb.two {
+        background: radial-gradient(circle, rgba(255,81,152,.25) 0%, rgba(255,81,152,.08) 40%, transparent 72%);
+      }
+      .orb.three {
+        background: radial-gradient(circle, rgba(103,244,229,.20) 0%, rgba(103,244,229,.06) 40%, transparent 72%);
+      }
+
+      /* Keep the same frosted-glass look with less GPU-heavy blur. */
+      .topbar,
+      .glass,
+      .btn.secondary,
+      #introduction > .grid-three .card,
+      .menu-toggle,
+      .crumb,
+      .back,
+      .sub-card,
+      .filter,
+      .work-card,
+      .work-info,
+      dialog#project-modal,
+      dialog::backdrop,
+      .close,
+      .video-controls,
+      .video-control-button,
+      .play {
+        -webkit-backdrop-filter: blur(6px) saturate(135%);
+        backdrop-filter: blur(6px) saturate(135%);
+      }
+
+      /* Avoid reserving extra GPU layers for pointer effects on touch screens. */
+      .hero-art,
+      .btn {
+        will-change: auto;
+      }
+
+      /* Sticker, comic-panel and ticker animations remain unchanged. */
+    }
+
   </style>
 </head>
 
@@ -2633,6 +2688,36 @@
         surface.style.setProperty("--glass-x", "18%");
         surface.style.setProperty("--glass-y", "0%");
       });
+    })();
+
+
+
+    /* Mobile/resource safeguard: stop decoding/playing media when the tab is hidden.
+       Videos still start only when the visitor presses Play. */
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        document.querySelectorAll("video").forEach(media => {
+          if (!media.paused) media.pause();
+        });
+      }
+    });
+
+    /* Pause the hero showreel when it is well outside the viewport.
+       It will not auto-resume; the visitor can press Play again. */
+    (() => {
+      const heroPlayer = document.getElementById("showreel-player");
+      const heroVideo = document.getElementById("showreel-video");
+      if (!heroPlayer || !heroVideo || !("IntersectionObserver" in window)) return;
+
+      const visibilityObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting && !heroVideo.paused) {
+            heroVideo.pause();
+          }
+        }
+      }, { threshold: 0.05 });
+
+      visibilityObserver.observe(heroPlayer);
     })();
 
 </script>
