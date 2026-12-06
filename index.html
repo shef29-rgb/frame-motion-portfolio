@@ -90,7 +90,6 @@
       transform: rotate(-5deg); color: var(--yellow);
       text-shadow: 3px 3px 0 #000;
     }
-    .brand span { display: inline-block; width: 7px; height: 29px; margin-left: 7px; border-radius: 2px; background: var(--pink); vertical-align: middle; }
     nav { display: flex; gap: 5px; }
     nav a {
       padding: 10px 14px; border-radius: 9px;
@@ -293,7 +292,15 @@
       display: grid; grid-template-columns: 1.1fr 1fr;
       gap: 50px; align-items: center; min-height: 530px;
     }
-    .hero-art { position: relative; padding: 20px 15px 25px; perspective: 1000px; }
+    /* One shared 3D scene keeps the comic panel and all three stickers moving together. */
+    .hero-art {
+      position: relative;
+      padding: 20px 15px 25px;
+      perspective: 1000px;
+      transform-style: preserve-3d;
+      transition: transform .18s ease-out;
+      will-change: transform;
+    }
     .comic-panel {
       position: relative; min-height: 520px;
       border: 3px solid var(--ink); border-radius: 20px;
@@ -321,13 +328,19 @@
       right: 25px;
       bottom: auto;
       height: auto;
-      padding-bottom: 12px;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 8px;
+      overflow: hidden;
       background: #151023ed; border: 2px solid var(--ink);
       box-shadow: 10px 10px 0 #0005; border-radius: 12px;
       transform: rotate(7deg);
     }
     .editor-top {
-      display: flex; gap: 5px; padding: 12px; border-bottom: 1px solid #ffffff15;
+      position: absolute; z-index: 4; top: 0; left: 0;
+      display: flex; gap: 5px; padding: 12px;
+      border-bottom: 0;
     }
     .editor-top i { width: 6px; height: 6px; border-radius: 50%; background: var(--pink); }
     .editor-top i:nth-child(2) { background: var(--yellow); }
@@ -353,16 +366,19 @@
       position: absolute; padding: 12px 20px; color: var(--ink);
       background: var(--yellow); border: 3px solid var(--ink);
       box-shadow: 5px 5px 0 var(--ink);
-      font: 900 25px var(--display); transform: rotate(8deg);
+      font: 900 25px var(--display);
+      backface-visibility: hidden;
     }
-    .sticker.top { right: -2px; top: 10px; }
-    .sticker.bottom { left: -5px; bottom: 0; background: var(--pink); transform: rotate(-8deg); }
+    .sticker.top { right: -2px; top: 10px; transform: translateZ(28px) rotate(8deg); }
+    .sticker.bottom { left: -5px; bottom: 0; background: var(--pink); transform: translateZ(30px) rotate(-8deg); }
     .burst {
       position: absolute; right: -8px; bottom: 5px;
       width: 120px; height: 120px; display: grid; place-items: center;
       background: var(--cyan); color: var(--ink);
       clip-path: polygon(50% 0%,61% 23%,85% 10%,80% 36%,100% 50%,78% 61%,90% 86%,63% 80%,50% 100%,38% 78%,12% 90%,21% 64%,0% 50%,23% 39%,10% 13%,38% 22%);
-      font: 900 25px var(--display); transform: rotate(12deg);
+      font: 900 25px var(--display);
+      transform: translateZ(38px) rotate(12deg);
+      backface-visibility: hidden;
     }
     .ticker {
       margin: 64px 0 36px; overflow: hidden; padding: 17px 0;
@@ -689,36 +705,48 @@
     .video-player:fullscreen .video-time { font-size: 12px; min-width: 75px; }
 
     .showreel-label {
-      margin: 7px 13px 0; color: var(--cyan); font-size: 9px;
+      position: absolute; z-index: 4; top: 39px; left: 13px;
+      margin: 0; padding: 5px 8px; border-radius: 4px;
+      color: var(--cyan); font-size: 9px;
       font-weight: 800; letter-spacing: 1.5px;
+      background: rgba(13, 9, 24, .58);
+      pointer-events: none;
     }
-    /* Keep the outer showreel frame, player surface and video viewport
-       on the same 16:9 canvas so the image does not sit inside a wider box. */
+    /* Keep the outer editor taller so its black frame remains visible.
+       The video itself stays a true 16:9 viewport inside the editor. */
     .showreel-frame {
-      position: relative;
+      position: absolute;
+      top: 52px;
+      left: 16px;
+      right: 16px;
       display: block;
-      width: calc(100% - 24px);
-      aspect-ratio: 16 / 9;
+      width: auto;
       height: auto;
-      margin: 7px 12px 0;
+      aspect-ratio: 16 / 9;
+      margin: 0;
       overflow: hidden;
-      border: 1px solid #ffffff22;
-      border-radius: 6px;
+      border: 0;
+      border-radius: 8px;
       background: #050309;
     }
     .showreel-player {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       aspect-ratio: 16 / 9;
       border-radius: 0;
     }
-    .showreel-player .custom-video {
+    .showreel-player .custom-video,
+    .showreel-video {
+      display: block;
       width: 100%;
       height: 100%;
+      max-height: none;
       aspect-ratio: 16 / 9;
       object-fit: contain;
+      background: #050309;
     }
-    .showreel-video,
     .modal-video-player .custom-video {
       aspect-ratio: 16 / 9;
       object-fit: contain;
@@ -740,8 +768,12 @@
     }
     .showreel-fallback strong { color: var(--yellow); overflow-wrap: anywhere; }
     .showreel-caption {
-      margin: 6px 13px 0; color: var(--muted); text-align: right;
+      position: absolute; z-index: 4; right: 13px; bottom: 8px;
+      margin: 0; padding: 4px 7px; border-radius: 4px;
+      color: var(--muted); text-align: right;
       font-size: 8px; font-weight: 700; letter-spacing: 1px;
+      background: rgba(13, 9, 24, .68);
+      pointer-events: none;
     }
     .empty-preview {
       min-height: 260px; display: grid; place-content: center; text-align: center;
@@ -774,7 +806,10 @@
       h1 { font-size: clamp(68px, 14vw, 100px); }
       .hero-art { max-width: 500px; width: 100%; margin: auto; }
       .comic-panel { min-height: 470px; }
-      .editor { top: 85px; left: 16px; right: 16px; bottom: auto; height: auto; padding-bottom: 12px; }
+      .editor {
+        top: 85px; left: 16px; right: 16px; bottom: auto;
+        height: auto; aspect-ratio: 4 / 3; padding-bottom: 8px;
+      }
       .section-head { display: block; }
       .grid-three, .sub-grid { grid-template-columns: 1fr; }
       .work-grid { gap: 16px; }
@@ -786,11 +821,18 @@
       .ticker { margin-top: 45px; }
     }
     @media (max-width: 450px) {
+      .editor { aspect-ratio: 4 / 3; }
       .work-grid, .field-row, .cat-grid { grid-template-columns: 1fr; }
       .thumb { height: 230px; }
       form { padding: 22px; }
       .sticker { font-size: 20px; }
       .portrait-word { font-size: 72px; }
+    }
+    @media (max-width: 760px) {
+      .showreel-frame { top: 46px; left: 13px; right: 13px; }
+    }
+    @media (max-width: 450px) {
+      .showreel-frame { top: 42px; left: 11px; right: 11px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, ::before, ::after {
@@ -800,16 +842,6 @@
       [data-tilt], .btn { transform: none !important; }
       .comic-pop { display: none !important; }
     }
-  
-
-    /* ================================================================
-       FRAME LIQUID GLASS FINISH
-       Apple-inspired frosted glass treatment for selected UI surfaces.
-       Keeps the original FRAME purple / pink / yellow / cyan identity.
-       The actual artwork and video image are deliberately NOT blurred.
-       ================================================================ */
-
-    /* Navigation: translucent dark glass with a quiet specular edge. */
     .topbar {
       position: sticky;
       isolation: isolate;
@@ -1147,19 +1179,6 @@
       .crumb { border-radius: 14px; }
       dialog#project-modal { padding: 16px; }
     }
-
-
-    /* ================================================================
-       APPLE-INSPIRED LIQUID GLASS — REFERENCE-BASED FINISH
-       Inspired by the linked After Effects tutorial: subtle backdrop
-       refraction, clear glass, bright edge rims and moving specular light.
-       Original FRAME purple / pink / yellow / cyan identity is preserved.
-       The video image itself is never filtered.
-       ================================================================ */
-
-    /* The shared glass surfaces use a clear, low-blur material rather than
-       a cloudy white pane. The SVG filter adds gentle backdrop bending in
-       Chromium browsers; normal backdrop blur remains as a cross-browser fallback. */
     .topbar,
     .btn.secondary,
     #introduction > .grid-three .card,
@@ -1408,8 +1427,19 @@
         backdrop-filter: blur(4px) saturate(175%) brightness(1.06);
       }
     }
+    /* Showreel controls: hide only the bottom control bar while the showreel plays. */
+    .showreel-player .video-controls {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .3s ease, visibility .3s ease;
+    }
+    .showreel-player.is-playing.controls-hidden .video-controls {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-</style>
+  </style>
 </head>
 
 <body>
@@ -1434,7 +1464,7 @@
 
   <header class="topbar">
     <div class="nav-wrap">
-      <a class="brand" href="#introduction" aria-label="FRAME home">FRAME<span aria-hidden="true"></span></a>
+      <a class="brand" href="#introduction" aria-label="FRAME home">FRAME !</a>
       <button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu</button>
       <nav id="navigation" aria-label="Main navigation">
         <a href="#introduction">Introduction</a>
@@ -1471,13 +1501,13 @@
           </div>
         </div>
 
-        <div class="hero-art">
-          <div class="comic-panel" data-tilt>
+        <div class="hero-art" data-tilt>
+          <div class="comic-panel">
             <div class="speed-lines"></div>
             <div class="big-type">MAKE<br>IT MOVE</div>
             <div class="editor">
               <div class="editor-top"><i></i><i></i><i></i></div>
-              <p class="showreel-label">SHOWREEL / SELECTED WORK</p>
+              <p class="showreel-label">SHORT-INTRODUCTION</p>
               <div class="showreel-frame">
                 <div class="video-player showreel-player" id="showreel-player">
                   <video class="showreel-video custom-video" id="showreel-video" width="1920" height="1080" playsinline preload="metadata" controlslist="nodownload noremoteplayback" disablepictureinpicture>
@@ -2149,11 +2179,35 @@
       const fullscreenButton = player.querySelector("[data-video-fullscreen]");
       if (!media || !playButton || !playIcon || !timeLabel || !seek || !muteButton || !fullscreenButton) return;
 
+      const isShowreel = player.id === "showreel-player";
+      let controlsTimer;
+
+      const showShowreelControls = () => {
+        if (!isShowreel) return;
+        player.classList.remove("controls-hidden");
+        clearTimeout(controlsTimer);
+        if (!media.paused && !media.ended) {
+          controlsTimer = setTimeout(() => {
+            player.classList.add("controls-hidden");
+          }, 1800);
+        }
+      };
+
       const updatePlayState = () => {
         const playing = !media.paused && !media.ended;
         playIcon.textContent = playing ? "Ⅱ" : "▶";
         playButton.setAttribute("aria-label", playing ? "Pause video" : "Play video");
         playButton.setAttribute("aria-pressed", String(playing));
+
+        if (isShowreel) {
+          player.classList.toggle("is-playing", playing);
+          if (playing) {
+            showShowreelControls();
+          } else {
+            clearTimeout(controlsTimer);
+            player.classList.remove("controls-hidden");
+          }
+        }
       };
       const updateTime = () => {
         const duration = Number.isFinite(media.duration) ? media.duration : 0;
@@ -2207,6 +2261,14 @@
         }
       });
       media.addEventListener("contextmenu", event => event.preventDefault());
+
+      if (isShowreel) {
+        player.addEventListener("pointermove", showShowreelControls, { passive: true });
+        player.addEventListener("pointerdown", showShowreelControls, { passive: true });
+        player.addEventListener("touchstart", showShowreelControls, { passive: true });
+        player.addEventListener("focusin", showShowreelControls);
+      }
+
       updatePlayState();
       updateTime();
       updateMute();
