@@ -395,13 +395,21 @@
     /* Meet me */
     .about-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 40px; align-items: center; }
     .portrait {
-      min-height: 370px; display: grid; place-items: center;
-      position: relative; overflow: hidden;
+      width: 100%;
+      aspect-ratio: 9 / 13;
+      min-height: 0;
+      height: auto;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
       background:
         radial-gradient(#0002 1.4px, transparent 1.4px) 0 0 / 8px 8px,
         var(--yellow);
-      color: var(--ink); border: 3px solid var(--ink);
-      border-radius: 18px; box-shadow: 10px 10px 0 var(--pink);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 10px 10px 0 var(--pink);
     }
     .portrait-word { font: 900 100px/.8 var(--display); transform: rotate(-10deg); text-align: center; }
     /* spinning sticker ring around the portrait */
