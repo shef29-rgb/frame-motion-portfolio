@@ -588,7 +588,17 @@
     .budget-pop {
       margin: 0; padding: 22px; border: 2px solid var(--ink);
       border-radius: 16px; background: #171222; color: white;
-      box-shadow: 10px 10px 0 var(--pink); width: min(360px, 88vw);
+      box-shadow: 10px 10px 0 var(--pink); width: min(420px, 88vw);
+      max-height: min(82vh, 680px); overflow-y: auto;
+    }
+
+    /* Keep the budget tier chooser centered in the viewport, not at a corner. */
+    .budget-pop:popover-open {
+      position: fixed;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      z-index: 10000;
     }
     .budget-pop h4 { font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 0 0 6px; color: var(--yellow); }
     .budget-pop p { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
@@ -2035,7 +2045,7 @@
         main.focus({ preventScroll: true });
         return;
       }
-      if (!Object.hasOwn(titles, id)) {
+      if (!Object.prototype.hasOwnProperty.call(titles, id)) {
         id = "introduction";
         history.replaceState(null, "", "#introduction");
       }
@@ -2047,8 +2057,8 @@
       document.title = `${titles[id]} | FRAME`;
       navigation.classList.remove("open");
       menu.setAttribute("aria-expanded", "false");
-      window.scrollTo({ top: 0, behavior: "instant" });
-      if (id === "my-work") showCategories();
+      window.scrollTo({ top: 0, behavior: "auto" });
+      if (id === "my-work") { showCategories(); ensureCategoryCards(); }
       if (focus) main.focus({ preventScroll: true });
     }
 
@@ -2057,6 +2067,12 @@
       menu.setAttribute("aria-expanded", String(open));
     });
     window.addEventListener("hashchange", () => route(true));
+    window.addEventListener("pageshow", () => {
+      if (location.hash === "#my-work") ensureCategoryCards();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && location.hash === "#my-work") ensureCategoryCards();
+    });
     route();
 
     /* ---------- Comic popup on click ---------- */
@@ -2103,6 +2119,31 @@
       card.addEventListener("click", () => openCategory(cat.id));
       catGrid.append(card);
     });
+
+    // Mobile-safe recovery if the category grid is empty after reload/restore.
+    function ensureCategoryCards() {
+      if (!catGrid || catGrid.children.length > 0) return;
+      catalog.forEach(cat => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "cat-card";
+        card.style.setProperty("--c", cat.color);
+        card.dataset.comic = cat.comic;
+        const kicker = document.createElement("span");
+        kicker.className = "cat-kicker";
+        kicker.textContent = cat.kicker;
+        const heading = document.createElement("h3");
+        heading.textContent = cat.name;
+        const description = document.createElement("p");
+        description.textContent = cat.blurb;
+        const action = document.createElement("span");
+        action.className = "cat-go";
+        action.textContent = "Explore category ↗";
+        card.append(kicker, heading, description, action);
+        card.addEventListener("click", () => openCategory(cat.id));
+        catGrid.append(card);
+      });
+    }
 
     /* ---------- Work: subcategory grid ---------- */
     function openCategory(catId) {
