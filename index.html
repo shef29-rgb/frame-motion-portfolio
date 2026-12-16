@@ -588,17 +588,7 @@
     .budget-pop {
       margin: 0; padding: 22px; border: 2px solid var(--ink);
       border-radius: 16px; background: #171222; color: white;
-      box-shadow: 10px 10px 0 var(--pink); width: min(420px, 88vw);
-      max-height: min(82vh, 680px); overflow-y: auto;
-    }
-
-    /* Keep the budget tier chooser centered in the viewport, not at a corner. */
-    .budget-pop:popover-open {
-      position: fixed;
-      inset: 50% auto auto 50%;
-      transform: translate(-50%, -50%);
-      margin: 0;
-      z-index: 10000;
+      box-shadow: 10px 10px 0 var(--pink); width: min(360px, 88vw);
     }
     .budget-pop h4 { font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 0 0 6px; color: var(--yellow); }
     .budget-pop p { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
@@ -1527,7 +1517,23 @@
       /* Sticker, comic-panel and ticker animations remain unchanged. */
     }
 
-  </style>
+  
+    /* Keep video compositing contained without changing the FRAME design. */
+    .meet-me-video, .custom-video {
+      display: block;
+      max-width: 100%;
+      background: #050509;
+      backface-visibility: hidden;
+    }
+    .meet-me-video { object-fit: cover; object-position: center; }
+    .modal-video-player { contain: layout paint; overflow: hidden; }
+    .modal-video-player video {
+      width: 100%;
+      height: auto;
+      max-height: min(68vh, 760px);
+      object-fit: contain;
+    }
+</style>
 </head>
 
 <body>
@@ -1651,9 +1657,9 @@
       <p class="eyebrow">Chapter 02 / The person behind the pixels</p>
       <div class="about-grid">
         <div class="portrait" data-tilt>
-          <video class="meet-me-video" controls playsinline preload="metadata"
+          <video class="meet-me-video" controls playsinline webkit-playsinline preload="none"
                  aria-label="Meet Me animation">
-            <source src="./meet-me.mp4" type="video/mp4">
+            <source src="videos/meet-me/meet-me.mp4" type="video/mp4">
             Your browser does not support HTML video.
           </video>
           <div class="portrait-sticker a">CUT<br>IT</div>
@@ -1877,7 +1883,7 @@
       <button class="close" id="close-modal" aria-label="Close project preview">Close &#10005;</button>
     </div>
     <div class="video-player modal-video-player" id="project-player" hidden>
-      <video id="project-video" class="custom-video" width="1920" height="1080" playsinline preload="metadata" controlslist="nodownload noremoteplayback" disablepictureinpicture></video>
+      <video id="project-video" class="custom-video" width="1920" height="1080" playsinline webkit-playsinline preload="none" controlslist="nodownload noremoteplayback" disablepictureinpicture></video>
       <div class="video-controls" aria-label="Project video controls">
         <button class="video-control-button" type="button" data-video-play aria-label="Play project video"><span data-video-play-icon>▶</span></button>
         <span class="video-time" data-video-time>0:00 / 0:00</span>
@@ -1895,21 +1901,18 @@
   </dialog>
 
   <script>
-
-    // Select the actual Meet Me MP4 location for local development vs GitHub Pages.
+    // Local FRAME videos live in videos/<category>/; GitHub uploads are in repo root.
     (() => {
-      const meetPlayer = document.querySelector(".meet-me-video");
-      const meetSource = meetPlayer ? meetPlayer.querySelector("source") : null;
-      if (!meetPlayer || !meetSource) return;
-
+      const meetVideo = document.querySelector(".meet-me-video");
+      const meetSource = meetVideo?.querySelector("source");
+      if (!meetVideo || !meetSource) return;
       const isLocal = location.hostname === "localhost" ||
-        location.hostname === "127.0.0.1";
+        location.hostname === "127.0.0.1" || location.protocol === "file:";
       meetSource.src = isLocal
-        ? "videos/meet-me/meet-me.mp4"
-        : "./meet-me.mp4";
-      meetPlayer.load();
+        ? new URL("videos/meet-me/meet-me.mp4", document.baseURI).href
+        : new URL("meet-me.mp4", document.baseURI).href;
+      meetVideo.preload = "none";
     })();
-
 
     // ===================================================================
     // EDIT THESE TWO THINGS TO MAKE IT YOURS:
@@ -2014,7 +2017,7 @@
     // One portfolio slot per subcategory. Add a video path when the clip is ready.
     // Example: video: "videos/hook-insight.mp4"
     const projects = [
-      { sub: "hook-insight", title: "Hook-Driven Insight Short", cover: "HOOK<br>+ INSIGHT", label: "Short-form edit", color: "#ff5198", description: "A hook-driven short-form edit showcasing a strong opening, focused insight, and engaging pacing", video: "./Viral%202026%20Short%20Linked%20Comp%2001%20%282%29%20%281%29.mp4", poster: "" },
+      { sub: "hook-insight", title: "Hook-Driven Insight Short", cover: "HOOK<br>+ INSIGHT", label: "Short-form edit", color: "#ff5198", description: "A hook-driven short-form edit showcasing a strong opening, focused insight, and engaging pacing", video: "videos/short-form/Viral%202026%20Short%20Linked%20Comp%2001%20%282%29%20%281%29.mp4", poster: "" },
       { sub: "story-arc", title: "Story-Arc Short", cover: "STORY<br>ARC", label: "Short-form edit", color: "#ff75ab", description: "Add a short description of the story and its beginning, middle, and payoff", video: "", poster: "" },
       { sub: "controversial-soundbite", title: "Controversial Soundbite Short", cover: "BOLD<br>TAKE", label: "Short-form edit", color: "#ffa66b", description: "Add a short description of the soundbite, context, captions, and pacing", video: "", poster: "" },
       { sub: "listicle-quick-tip", title: "Listicle/Quick-Tip Short", cover: "QUICK<br>TIPS", label: "Short-form edit", color: "#faff43", description: "Add a short description of the listicle or quick-tip edit", video: "", poster: "" },
@@ -2066,6 +2069,16 @@
         history.replaceState(null, "", "#introduction");
       }
       pages.forEach(page => page.hidden = page.id !== id);
+
+      const meetVideo = document.querySelector(".meet-me-video");
+      if (meetVideo) {
+        if (id === "meet-me") {
+          if (meetVideo.readyState === HTMLMediaElement.HAVE_NOTHING) meetVideo.load();
+        } else {
+          meetVideo.pause();
+        }
+      }
+
       links.forEach(link => {
         if (link.hash === "#" + id) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
@@ -2083,7 +2096,9 @@
       menu.setAttribute("aria-expanded", String(open));
     });
     window.addEventListener("hashchange", () => route(true));
+    window.history.scrollRestoration = "manual";
     window.addEventListener("pageshow", () => {
+      route(false);
       if (location.hash === "#my-work") ensureCategoryCards();
     });
     document.addEventListener("visibilitychange", () => {
@@ -2456,47 +2471,23 @@
       const rawPath = project.video.trim();
       if (/^(https?:|blob:|data:|file:)/i.test(rawPath)) return [rawPath];
 
-      // Project paths are relative to index.html. This works when opening
-      // Desktop/FRAME/index.html directly, with Live Server, and on GitHub Pages.
       const cleanPath = rawPath.replace(/^\.\//, "").replace(/^\/+/, "");
+      const isLocal = location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1" || location.protocol === "file:";
       const candidates = [];
 
-      const isLocalFile = location.protocol === "file:";
-      const isLocalServer = location.hostname === "localhost" ||
-        location.hostname === "127.0.0.1";
-
-      try {
-        // Local FRAME project keeps category videos inside videos/<category>/.
-        if (isLocalServer && !cleanPath.startsWith("videos/")) {
-          const localCategoryPath = `videos/short-form/${cleanPath}`;
-          candidates.push(new URL(localCategoryPath, document.baseURI).href);
-        }
-        // GitHub Pages repository screenshot shows the MP4 in the repository root.
+      if (isLocal) {
         candidates.push(new URL(cleanPath, document.baseURI).href);
-      } catch (error) {
-        console.warn("Could not resolve the video path:", rawPath, error);
-      }
-
-      const pagePath = decodeURIComponent(location.pathname).toLowerCase();
-
-      // Compatibility for the old .vscode/timepass.html preview, whose assets
-      // are stored in Desktop/FRAME rather than inside .vscode.
-      if ((isLocalFile || isLocalServer) && pagePath.includes("/.vscode/")) {
-        try {
-          candidates.push(new URL(`../FRAME/${cleanPath}`, document.baseURI).href);
-        } catch (error) {
-          console.warn("Could not resolve the legacy FRAME asset path:", error);
+        const decodedPath = decodeURIComponent(cleanPath);
+        if (decodedPath !== cleanPath) {
+          candidates.push(new URL(decodedPath, document.baseURI).href);
         }
+      } else {
+        // The published MP4 was uploaded to the repository root, not videos/short-form/.
+        const filename = decodeURIComponent(cleanPath.split("/").pop());
+        candidates.push(new URL(filename, document.baseURI).href);
+        candidates.push(new URL(cleanPath, document.baseURI).href);
       }
-
-      // A public URL is a fallback for hosted previews. This works only after
-      // the MP4 is committed to GitHub at the matching relative path.
-      const githubUrl = new URL(
-        cleanPath,
-        "https://shef29-rgb.github.io/frame-motion-portfolio/"
-      ).href;
-      candidates.push(githubUrl);
-
       return [...new Set(candidates)];
     }
 
@@ -2504,6 +2495,7 @@
       if (index < 0 || index >= projectVideoCandidates.length) return false;
       projectVideoCandidateIndex = index;
       video.pause();
+      video.preload = "metadata";
       video.src = projectVideoCandidates[index];
       if (activeProject && activeProject.poster) video.poster = activeProject.poster;
       video.load();
@@ -2534,12 +2526,12 @@
       if (project.video) {
         projectPlayer.hidden = false;
         emptyPreview.hidden = true;
-        loadProjectVideoCandidate(0);
       } else {
         projectPlayer.hidden = true;
         emptyPreview.hidden = false;
       }
       modal.showModal();
+      if (project.video) loadProjectVideoCandidate(0);
     }
 
     document.getElementById("close-modal").addEventListener("click", () => modal.close());
