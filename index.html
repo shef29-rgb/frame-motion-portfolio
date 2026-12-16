@@ -1653,7 +1653,7 @@
         <div class="portrait" data-tilt>
           <video class="meet-me-video" controls playsinline preload="metadata"
                  aria-label="Meet Me animation">
-            <source src="videos/meet-me/meet-me.mp4" type="video/mp4">
+            <source src="./meet-me.mp4" type="video/mp4">
             Your browser does not support HTML video.
           </video>
           <div class="portrait-sticker a">CUT<br>IT</div>
@@ -1895,6 +1895,22 @@
   </dialog>
 
   <script>
+
+    // Select the actual Meet Me MP4 location for local development vs GitHub Pages.
+    (() => {
+      const meetPlayer = document.querySelector(".meet-me-video");
+      const meetSource = meetPlayer ? meetPlayer.querySelector("source") : null;
+      if (!meetPlayer || !meetSource) return;
+
+      const isLocal = location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1";
+      meetSource.src = isLocal
+        ? "videos/meet-me/meet-me.mp4"
+        : "./meet-me.mp4";
+      meetPlayer.load();
+    })();
+
+
     // ===================================================================
     // EDIT THESE TWO THINGS TO MAKE IT YOURS:
     // 1. CONTACT_EMAIL below.
@@ -1998,7 +2014,7 @@
     // One portfolio slot per subcategory. Add a video path when the clip is ready.
     // Example: video: "videos/hook-insight.mp4"
     const projects = [
-      { sub: "hook-insight", title: "Hook-Driven Insight Short", cover: "HOOK<br>+ INSIGHT", label: "Short-form edit", color: "#ff5198", description: "A hook-driven short-form edit showcasing a strong opening, focused insight, and engaging pacing", video: "videos/short-form/Viral%202026%20Short%20Linked%20Comp%2001%20%282%29%20%281%29.mp4", poster: "" },
+      { sub: "hook-insight", title: "Hook-Driven Insight Short", cover: "HOOK<br>+ INSIGHT", label: "Short-form edit", color: "#ff5198", description: "A hook-driven short-form edit showcasing a strong opening, focused insight, and engaging pacing", video: "./Viral%202026%20Short%20Linked%20Comp%2001%20%282%29%20%281%29.mp4", poster: "" },
       { sub: "story-arc", title: "Story-Arc Short", cover: "STORY<br>ARC", label: "Short-form edit", color: "#ff75ab", description: "Add a short description of the story and its beginning, middle, and payoff", video: "", poster: "" },
       { sub: "controversial-soundbite", title: "Controversial Soundbite Short", cover: "BOLD<br>TAKE", label: "Short-form edit", color: "#ffa66b", description: "Add a short description of the soundbite, context, captions, and pacing", video: "", poster: "" },
       { sub: "listicle-quick-tip", title: "Listicle/Quick-Tip Short", cover: "QUICK<br>TIPS", label: "Short-form edit", color: "#faff43", description: "Add a short description of the listicle or quick-tip edit", video: "", poster: "" },
@@ -2445,15 +2461,22 @@
       const cleanPath = rawPath.replace(/^\.\//, "").replace(/^\/+/, "");
       const candidates = [];
 
-      try {
-        candidates.push(new URL(cleanPath, document.baseURI).href);
-      } catch (error) {
-        console.warn("Could not resolve the local video path:", rawPath, error);
-      }
-
       const isLocalFile = location.protocol === "file:";
       const isLocalServer = location.hostname === "localhost" ||
         location.hostname === "127.0.0.1";
+
+      try {
+        // Local FRAME project keeps category videos inside videos/<category>/.
+        if (isLocalServer && !cleanPath.startsWith("videos/")) {
+          const localCategoryPath = `videos/short-form/${cleanPath}`;
+          candidates.push(new URL(localCategoryPath, document.baseURI).href);
+        }
+        // GitHub Pages repository screenshot shows the MP4 in the repository root.
+        candidates.push(new URL(cleanPath, document.baseURI).href);
+      } catch (error) {
+        console.warn("Could not resolve the video path:", rawPath, error);
+      }
+
       const pagePath = decodeURIComponent(location.pathname).toLowerCase();
 
       // Compatibility for the old .vscode/timepass.html preview, whose assets
