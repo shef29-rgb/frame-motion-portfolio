@@ -2545,6 +2545,34 @@
       }
     }
 
+
+
+    .video-player.is-buffering::after {
+      content: "";
+      position: absolute;
+      z-index: 5;
+      top: 50%;
+      left: 50%;
+      width: 30px;
+      height: 30px;
+      margin: -15px 0 0 -15px;
+      border: 3px solid rgba(255,255,255,.24);
+      border-top-color: var(--yellow);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: frameVideoBufferSpin .8s linear infinite;
+    }
+    @keyframes frameVideoBufferSpin {
+      to { transform: rotate(360deg); }
+    }
+    .video-controls {
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
+      backdrop-filter: blur(8px) saturate(145%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .video-player.is-buffering::after { animation-duration: 1.8s; }
+    }
+
 </style>
 </head>
 
@@ -2616,7 +2644,7 @@
               <p class="showreel-label">SHORT-INTRODUCTION</p>
               <div class="showreel-frame">
                 <div class="video-player showreel-player" id="showreel-player">
-                  <video class="showreel-video custom-video" id="showreel-video" width="1920" height="1080" playsinline preload="metadata" controlslist="nodownload noremoteplayback" disablepictureinpicture>
+                  <video class="showreel-video custom-video" id="showreel-video" width="1920" height="1080" playsinline preload="metadata" fetchpriority="high" controlslist="nodownload noremoteplayback" disablepictureinpicture>
                     <source src="./showreel.mp4" type="video/mp4">
                     Your browser does not support HTML video
                   </video>
@@ -3093,9 +3121,11 @@
       const video = meetVideoElement;
       if (!video) return;
 
+      pauseOtherVideos(video);
       video.loop = true;
       video.playsInline = true;
       video.preload = "auto";
+      video.fetchPriority = "high";
 
       // Sound is attempted on an intentional Meet Me navigation click.
       // On direct loads, start muted because browsers block audible autoplay.
@@ -3142,6 +3172,7 @@
       video.muted = true;
       video.defaultMuted = true;
       video.preload = "none";
+      video.fetchPriority = "low";
       meetMeSoundRequested = false;
       updateMeetMeSoundButton();
     }
@@ -3154,6 +3185,10 @@
         startMeetMePlayback(true);
       });
     });
+
+    if (meetVideoElement) {
+      meetVideoElement.addEventListener("play", () => pauseOtherVideos(meetVideoElement));
+    }
 
     if (meetSoundButton && meetVideoElement) {
       meetSoundButton.addEventListener("click", () => {
@@ -3465,6 +3500,21 @@
       return `${mins}:${secs}`;
     }
 
+    function pauseOtherVideos(activeVideo) {
+      document.querySelectorAll("video").forEach(otherVideo => {
+        if (otherVideo !== activeVideo && !otherVideo.paused) otherVideo.pause();
+      });
+    }
+
+    function prepareVideoForPlayback(media) {
+      if (!media) return;
+      media.preload = "auto";
+      if (media.readyState === HTMLMediaElement.HAVE_NOTHING &&
+          (media.currentSrc || media.src || media.querySelector("source")?.src)) {
+        media.load();
+      }
+    }
+
     function setupCustomVideoPlayer(player) {
       if (!player) return;
       const media = player.querySelector("video");
@@ -3518,19 +3568,61 @@
 
       playButton.addEventListener("click", async () => {
         if (media.paused || media.ended) {
-          try { await media.play(); } catch (error) { console.warn("Video playback could not start:", error); }
+          try {
+            prepareVideoForPlayback(media);
+            await media.play();
+          } catch (error) {
+            console.warn("Video playback could not start:", error);
+          }
         } else {
           media.pause();
         }
         updatePlayState();
       });
       media.addEventListener("click", () => {
-        if (media.paused || media.ended) media.play().catch(error => console.warn("Video playback could not start:", error));
-        else media.pause();
+        if (media.paused || media.ended) {
+          prepareVideoForPlayback(media);
+          media.play().catch(error => console.warn("Video playback could not start:", error));
+        } else {
+          media.pause();
+        }
       });
-      media.addEventListener("play", updatePlayState);
-      media.addEventListener("pause", updatePlayState);
+      media.addEventListener("play", () => {
+        pauseOtherVideos(media);
+        player.classList.remove("is-buffering");
+        player.setAttribute("aria-busy", "false");
+        updatePlayState();
+      });
+      media.addEventListener("waiting", () => {
+        if (!media.paused) {
+          player.classList.add("is-buffering");
+          player.setAttribute("aria-busy", "true");
+        }
+      });
+      media.addEventListener("stalled", () => {
+        if (!media.paused && media.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+          player.classList.add("is-buffering");
+          player.setAttribute("aria-busy", "true");
+        }
+      });
+      media.addEventListener("canplay", () => {
+        player.classList.remove("is-buffering");
+        player.setAttribute("aria-busy", "false");
+      });
+      media.addEventListener("playing", () => {
+        player.classList.remove("is-buffering");
+        player.setAttribute("aria-busy", "false");
+      });
+      media.addEventListener("pause", () => {
+        player.classList.remove("is-buffering");
+        player.setAttribute("aria-busy", "false");
+        updatePlayState();
+      });
       media.addEventListener("ended", updatePlayState);
+      media.addEventListener("error", () => {
+        player.classList.remove("is-buffering");
+        player.setAttribute("aria-busy", "false");
+      });
       media.addEventListener("timeupdate", updateTime);
       media.addEventListener("loadedmetadata", updateTime);
       media.addEventListener("durationchange", updateTime);
@@ -3718,7 +3810,8 @@
       if (index < 0 || index >= projectVideoCandidates.length) return false;
       projectVideoCandidateIndex = index;
       video.pause();
-      video.preload = "metadata";
+      video.preload = "auto";
+      video.fetchPriority = "high";
       video.src = projectVideoCandidates[index];
       if (activeProject && activeProject.poster) video.poster = activeProject.poster;
       video.load();
@@ -3777,6 +3870,10 @@
     });
     modal.addEventListener("close", () => {
       video.pause();
+      projectPlayer.classList.remove("is-buffering");
+      projectPlayer.setAttribute("aria-busy", "false");
+      video.preload = "none";
+      video.fetchPriority = "auto";
       resetProjectVideoAspect();
       video.removeAttribute("src");
       video.removeAttribute("poster");
