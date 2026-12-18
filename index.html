@@ -426,6 +426,51 @@
       background: var(--ink);
       border-radius: 14px;
     }
+    .meet-me-sound-toggle {
+      position: absolute;
+      z-index: 9;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 10px 16px;
+      border: 1px solid rgba(255,255,255,.34);
+      border-radius: 999px;
+      color: #fff9ef;
+      background: rgba(15, 12, 24, .48);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 5px 18px rgba(0,0,0,.20);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
+      backdrop-filter: blur(10px) saturate(135%);
+      font: 800 10px var(--body);
+      letter-spacing: 1px;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity .24s ease, visibility .24s ease, transform .24s ease;
+    }
+    .meet-me-sound-toggle:hover,
+    .meet-me-sound-toggle:focus-visible {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(15, 12, 24, .64);
+    }
+    .meet-me-sound-toggle.is-dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.94);
+    }
+    @media (max-width: 760px) {
+      .meet-me-sound-toggle {
+        min-height: 34px;
+        padding: 9px 13px;
+        font-size: 9px;
+      }
+    }
+
     .portrait-word { font: 900 100px/.8 var(--display); transform: rotate(-10deg); text-align: center; }
     /* spinning sticker ring around the portrait */
     .portrait-sticker {
@@ -2437,6 +2482,69 @@
       }
     }
 
+
+
+    /* Project modal: match the player shell to each video's real orientation. */
+    dialog#project-modal {
+      max-height: 94vh;
+      overflow-y: auto;
+    }
+
+    .modal-video-player {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      margin-inline: auto;
+      background: #050309;
+    }
+
+    .modal-video-player .custom-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: contain;
+      aspect-ratio: inherit;
+    }
+
+    /* Vertical reels: the black shell hugs the portrait video instead of
+       stretching across the full landscape modal. */
+    .modal-video-player.is-portrait {
+      /* 34.875vh is the 9:16 fallback width for a 62vh-high reel.
+         JavaScript recalculates the exact width from the video's real ratio. */
+      width: min(420px, 88vw, 34.875vh);
+      max-width: 88vw;
+      height: auto;
+      aspect-ratio: var(--project-video-ratio, 9 / 16);
+      margin: 0 auto 14px;
+    }
+
+    .modal-video-player.is-portrait .custom-video {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      aspect-ratio: inherit;
+      object-fit: contain;
+      object-position: center;
+    }
+
+    dialog#project-modal.is-portrait-project {
+      width: min(540px, 92vw);
+      max-height: 94vh;
+    }
+
+    @media (max-width: 760px) {
+      dialog#project-modal.is-portrait-project {
+        width: min(94vw, 500px);
+        padding: 14px;
+      }
+
+      .modal-video-player.is-portrait {
+        width: min(88vw, 34.875vh);
+        margin-bottom: 10px;
+      }
+    }
+
 </style>
 </head>
 
@@ -2568,6 +2676,10 @@
             <source src="videos/meet-me/meet-me.mp4" type="video/mp4">
             Your browser does not support HTML video.
           </video>
+          <button class="meet-me-sound-toggle" type="button"
+                  aria-label="Enable sound for the Meet Me video" aria-pressed="false">
+            🔊 TAP FOR SOUND
+          </button>
         </div>
         <div>
           <h2 id="about-heading">A CREATIVE BRAIN<br><span class="accent">A TIMELINE HEART</span></h2>
@@ -2960,20 +3072,36 @@
       contacts: "Contacts"
     };
 
-    /* ---------- Meet Me video lifecycle ---------- */
+    /* ---------- Meet Me video lifecycle + sound ---------- */
     const meetVideoElement = document.querySelector(".meet-me-video");
+    const meetSoundButton = document.querySelector(".meet-me-sound-toggle");
+    let meetMeSoundRequested = false;
 
-    function startMeetMePlayback() {
+    function updateMeetMeSoundButton() {
+      if (!meetVideoElement || !meetSoundButton) return;
+      const soundOn = !meetVideoElement.muted;
+
+      // Show one discreet prompt in the middle of the video until audio is enabled.
+      meetSoundButton.textContent = "🔊 TAP FOR SOUND";
+      meetSoundButton.setAttribute("aria-pressed", String(soundOn));
+      meetSoundButton.setAttribute("aria-label", "Enable sound for the Meet Me video");
+      meetSoundButton.classList.toggle("is-dismissed", soundOn);
+      meetSoundButton.disabled = soundOn;
+    }
+
+    function startMeetMePlayback(tryWithSound = false) {
       const video = meetVideoElement;
       if (!video) return;
 
-      // Muted inline autoplay is supported by modern desktop and mobile browsers.
-      // The video is loaded only while the Meet Me section is active.
-      video.muted = true;
-      video.defaultMuted = true;
       video.loop = true;
       video.playsInline = true;
       video.preload = "auto";
+
+      // Sound is attempted on an intentional Meet Me navigation click.
+      // On direct loads, start muted because browsers block audible autoplay.
+      video.muted = !tryWithSound;
+      video.defaultMuted = !tryWithSound;
+      updateMeetMeSoundButton();
 
       if (video.readyState === HTMLMediaElement.HAVE_NOTHING) {
         video.load();
@@ -2982,8 +3110,21 @@
       const playRequest = video.play();
       if (playRequest && typeof playRequest.catch === "function") {
         playRequest.catch(error => {
-          // Autoplay can still be blocked by browser/device policy or media errors.
-          console.info("Meet Me autoplay could not start:", error);
+          // If audible autoplay is refused, continue the loop muted and offer
+          // a visible one-tap sound control. Media/codec errors are not masked.
+          if (tryWithSound && !video.muted) {
+            video.muted = true;
+            video.defaultMuted = true;
+            updateMeetMeSoundButton();
+            const mutedRetry = video.play();
+            if (mutedRetry && typeof mutedRetry.catch === "function") {
+              mutedRetry.catch(retryError => {
+                console.info("Meet Me video could not start:", retryError);
+              });
+            }
+          } else {
+            console.info("Meet Me autoplay could not start:", error);
+          }
         });
       }
     }
@@ -2993,13 +3134,53 @@
       if (!video) return;
 
       video.pause();
-      // Start from the beginning next time the visitor opens Meet Me.
       try {
         if (Number.isFinite(video.currentTime)) video.currentTime = 0;
       } catch (_) {
         // Some browsers do not allow seeking until media metadata is available.
       }
+      video.muted = true;
+      video.defaultMuted = true;
       video.preload = "none";
+      meetMeSoundRequested = false;
+      updateMeetMeSoundButton();
+    }
+
+    // The navigation click is a user gesture, so try to start with audio.
+    // Browser policy may still require the visitor to tap the sound control.
+    links.filter(link => link.hash === "#meet-me").forEach(link => {
+      link.addEventListener("click", () => {
+        meetMeSoundRequested = true;
+        startMeetMePlayback(true);
+      });
+    });
+
+    if (meetSoundButton && meetVideoElement) {
+      meetSoundButton.addEventListener("click", () => {
+        if (meetVideoElement.muted) {
+          meetMeSoundRequested = true;
+          meetVideoElement.muted = false;
+          meetVideoElement.defaultMuted = false;
+          updateMeetMeSoundButton();
+          const playRequest = meetVideoElement.play();
+          if (playRequest && typeof playRequest.catch === "function") {
+            playRequest.catch(error => {
+              meetVideoElement.muted = true;
+              meetVideoElement.defaultMuted = true;
+              updateMeetMeSoundButton();
+              console.info("Meet Me sound was blocked by the browser:", error);
+            });
+          }
+        } else {
+          meetMeSoundRequested = false;
+          meetVideoElement.muted = true;
+          meetVideoElement.defaultMuted = true;
+          updateMeetMeSoundButton();
+        }
+      });
+
+      meetVideoElement.addEventListener("volumechange", updateMeetMeSoundButton);
+      updateMeetMeSoundButton();
     }
 
     // Do not keep the animation playing in a background browser tab.
@@ -3007,7 +3188,7 @@
       if (document.hidden) {
         if (meetVideoElement) meetVideoElement.pause();
       } else if (location.hash === "#meet-me") {
-        startMeetMePlayback();
+        startMeetMePlayback(meetMeSoundRequested);
       }
     });
 
@@ -3036,7 +3217,7 @@
       const meetVideo = document.querySelector(".meet-me-video");
       if (meetVideo) {
         if (id === "meet-me") {
-          startMeetMePlayback();
+          startMeetMePlayback(meetMeSoundRequested);
         } else {
           stopMeetMePlayback();
         }
@@ -3422,6 +3603,60 @@
     const projectPlayer = document.getElementById("project-player");
     const emptyPreview = document.getElementById("empty-preview");
 
+    function resetProjectVideoAspect() {
+      projectPlayer.classList.remove("is-portrait");
+      modal.classList.remove("is-portrait-project");
+      projectPlayer.style.removeProperty("--project-video-ratio");
+      projectPlayer.style.removeProperty("--project-video-width-factor");
+      projectPlayer.style.removeProperty("aspect-ratio");
+      projectPlayer.style.removeProperty("width");
+      video.style.removeProperty("aspect-ratio");
+    }
+
+    function applyProjectVideoAspect(sourceWidth = video.videoWidth, sourceHeight = video.videoHeight) {
+      if (!sourceWidth || !sourceHeight) return;
+
+      const ratio = sourceWidth / sourceHeight;
+      const isPortrait = ratio < 0.85;
+      const sourceRatio = `${sourceWidth} / ${sourceHeight}`;
+
+      // Preserve the exact source ratio, including non-standard portrait sizes.
+      projectPlayer.style.setProperty("--project-video-ratio", sourceRatio);
+      projectPlayer.style.setProperty("--project-video-width-factor", String(ratio));
+      projectPlayer.style.aspectRatio = sourceRatio;
+      video.style.aspectRatio = sourceRatio;
+
+      projectPlayer.classList.toggle("is-portrait", isPortrait);
+      modal.classList.toggle("is-portrait-project", isPortrait);
+
+      if (isPortrait) {
+        // Size the black player from the intrinsic video ratio and available
+        // phone height. This avoids unsupported CSS calc(number * length)
+        // expressions that otherwise leave the player full-width on mobile.
+        const maxVideoHeight = Math.min(window.innerHeight * 0.62, 680);
+        const maxVideoWidth = Math.min(
+          420,
+          window.innerWidth * 0.88,
+          maxVideoHeight * ratio
+        );
+        projectPlayer.style.width = `${Math.max(1, Math.floor(maxVideoWidth))}px`;
+      } else {
+        // Landscape projects retain the full-width landscape player.
+        projectPlayer.style.width = "100%";
+      }
+    }
+
+    video.addEventListener("loadedmetadata", () => applyProjectVideoAspect());
+
+    // Recalculate portrait sizing when the phone rotates or its viewport changes.
+    window.addEventListener("resize", () => {
+      if (video.videoWidth && video.videoHeight) {
+        applyProjectVideoAspect();
+      } else if (projectPlayer.classList.contains("is-portrait")) {
+        applyProjectVideoAspect(9, 16);
+      }
+    });
+
     // Project video loading supports both the published site root and the
     // older local preview path (.vscode/timepass.html). On local preview only,
     // it also tries ../FRAME/... because the video assets live in Desktop/FRAME.
@@ -3494,6 +3729,16 @@
       activeProject = project;
       projectVideoCandidates = buildProjectVideoCandidates(project);
       projectVideoCandidateIndex = -1;
+      resetProjectVideoAspect();
+
+      // Short-form project cards are initially laid out as reels while metadata
+      // loads; loadedmetadata below always replaces this with the video's real ratio.
+      const isShortForm = (project.label || "").toLowerCase().includes("short");
+      if (isShortForm) {
+        projectPlayer.classList.add("is-portrait");
+        modal.classList.add("is-portrait-project");
+        applyProjectVideoAspect(9, 16);
+      }
 
       document.getElementById("modal-title").textContent = project.title;
       document.getElementById("modal-description").textContent = project.description;
@@ -3532,6 +3777,7 @@
     });
     modal.addEventListener("close", () => {
       video.pause();
+      resetProjectVideoAspect();
       video.removeAttribute("src");
       video.removeAttribute("poster");
       video.load();
