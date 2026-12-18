@@ -1700,7 +1700,744 @@
       }
     }
 
-  </style>
+  
+
+    /* =========================================================
+       FRAME HERO — refined 16:9 showreel composition
+       Keeps the original purple comic panel, headline sticker,
+       pink caption sticker, POW burst and pointer-driven movement.
+       Only the hero artwork layout is changed.
+       ========================================================= */
+
+    .hero-art {
+      perspective: 1100px;
+      transform-style: preserve-3d;
+    }
+
+    .comic-panel {
+      position: relative;
+      min-height: 0 !important;
+      height: auto !important;
+      aspect-ratio: 1.42 / 1;
+      padding: 0 !important;
+      overflow: visible;
+      isolation: isolate;
+      background:
+        radial-gradient(rgba(18,11,41,.16) 1.2px, transparent 1.2px) 0 0 / 10px 10px,
+        linear-gradient(145deg, #c1aaff 0%, #9673ff 52%, #7357d7 100%);
+      box-shadow: 12px 13px 0 var(--ink);
+      transform: rotate(-2deg);
+    }
+
+    .comic-panel .speed-lines {
+      inset: 0;
+      z-index: 0;
+      opacity: .52;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .comic-panel .big-type {
+      top: 8%;
+      left: 5%;
+      font-size: clamp(48px, 7vw, 86px);
+      line-height: .78;
+      opacity: .72;
+      pointer-events: none;
+    }
+
+    /* A clean, slim editor casing around the actual 16:9 picture. */
+    .editor {
+      position: absolute !important;
+      top: 17% !important;
+      left: 4.5% !important;
+      right: 4.5% !important;
+      bottom: 8% !important;
+      width: auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      aspect-ratio: auto !important;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 34px 10px 8px !important;
+      overflow: hidden;
+      background: linear-gradient(145deg, #211a32, #100d1b 75%);
+      border: 2px solid #08070d;
+      border-radius: 15px;
+      box-shadow: 7px 8px 0 rgba(0,0,0,.28);
+      transform: rotate(0deg) !important;
+      z-index: 2;
+    }
+
+    .editor-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      height: 27px;
+      padding: 0 12px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.025);
+    }
+
+    .editor-top i {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+    }
+
+    .showreel-label {
+      position: absolute;
+      z-index: 5;
+      top: 8px;
+      left: 78px;
+      margin: 0;
+      padding: 2px 7px;
+      font-size: 8px;
+      letter-spacing: 1.4px;
+      line-height: 1.5;
+      color: var(--cyan);
+      background: rgba(8,7,13,.55);
+      border-radius: 3px;
+    }
+
+    .showreel-frame {
+      position: relative !important;
+      inset: auto !important;
+      display: block;
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      height: auto !important;
+      aspect-ratio: 16 / 9;
+      margin: 0 !important;
+      overflow: hidden;
+      border: 0;
+      border-radius: 5px;
+      background: #050309;
+    }
+
+    .showreel-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 0;
+      overflow: hidden;
+    }
+
+    .showreel-player .custom-video,
+    .showreel-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #050309;
+    }
+
+    .showreel-caption {
+      position: relative !important;
+      inset: auto !important;
+      align-self: flex-end;
+      max-width: 100%;
+      margin: 7px 2px 0 !important;
+      padding: 0;
+      color: rgba(255,249,239,.76);
+      background: transparent;
+      font-size: 8px;
+      letter-spacing: 1.15px;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    /* Keep the familiar comic labels, but give them cleaner spacing. */
+    .sticker.top {
+      z-index: 4;
+      top: 5%;
+      right: -2%;
+      padding: 11px 17px;
+      font-size: clamp(17px, 2.3vw, 24px);
+      transform: translateZ(24px) rotate(6deg);
+    }
+
+    .sticker.bottom {
+      z-index: 4;
+      left: -2%;
+      bottom: 1%;
+      padding: 10px 16px;
+      font-size: clamp(16px, 2.1vw, 22px);
+      transform: translateZ(26px) rotate(-6deg);
+    }
+
+    .burst {
+      z-index: 5;
+      right: -3%;
+      bottom: 2%;
+      width: clamp(76px, 10vw, 104px);
+      height: clamp(76px, 10vw, 104px);
+      font-size: clamp(18px, 2.2vw, 23px);
+      transform: translateZ(32px) rotate(9deg);
+    }
+
+    @media (max-width: 1000px) {
+      .comic-panel { aspect-ratio: 1.38 / 1; }
+      .editor {
+        top: 17% !important;
+        left: 4% !important;
+        right: 4% !important;
+        bottom: 8% !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .hero-art {
+        max-width: 500px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 14px 12px 20px;
+      }
+
+      .comic-panel {
+        aspect-ratio: 1.34 / 1;
+        min-height: 0 !important;
+      }
+
+      .comic-panel .big-type {
+        top: 7%;
+        left: 5%;
+        font-size: clamp(52px, 13vw, 76px);
+      }
+
+      .editor {
+        top: 17% !important;
+        left: 4% !important;
+        right: 4% !important;
+        bottom: 8% !important;
+        padding: 31px 8px 7px !important;
+        border-radius: 12px;
+      }
+
+      .editor-top { height: 25px; padding-inline: 10px; }
+      .showreel-label { top: 6px; left: 72px; font-size: 7px; }
+      .showreel-caption { margin-top: 5px !important; font-size: 7px; }
+
+      .sticker.top {
+        top: 4%;
+        right: -1%;
+        padding: 9px 13px;
+        font-size: clamp(15px, 4vw, 20px);
+      }
+
+      .sticker.bottom {
+        left: -1%;
+        bottom: 0;
+        padding: 8px 12px;
+        font-size: clamp(14px, 3.7vw, 18px);
+      }
+
+      .burst {
+        right: -2%;
+        bottom: 1%;
+        width: 78px;
+        height: 78px;
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .hero-art { padding: 12px 10px 18px; }
+      .comic-panel { aspect-ratio: 1.28 / 1; }
+      .editor {
+        top: 18% !important;
+        left: 3.5% !important;
+        right: 3.5% !important;
+        bottom: 8% !important;
+        padding: 28px 6px 6px !important;
+        border-width: 1.5px;
+      }
+      .editor-top { height: 23px; gap: 5px; padding-inline: 8px; }
+      .editor-top i { width: 6px; height: 6px; flex-basis: 6px; }
+      .showreel-label { top: 5px; left: 65px; font-size: 6px; letter-spacing: 1px; }
+      .showreel-caption { font-size: 6px; letter-spacing: .65px; }
+      .sticker.top { font-size: 14px; padding: 8px 10px; }
+      .sticker.bottom { font-size: 13px; padding: 7px 9px; }
+      .burst { width: 68px; height: 68px; font-size: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .comic-panel .speed-lines { animation: none !important; }
+    }
+
+
+
+    /* ============================================================
+       CLIENT-APPROVED LANDSCAPE HERO — 16:9 / 16:9 / 16:9
+       Purple panel, editor casing and video viewport share one
+       landscape proportion. Existing stickers and motion remain.
+       ============================================================ */
+
+    .hero-art {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      min-width: 0;
+      padding: 28px 22px 34px;
+      perspective: 1100px;
+      transform-style: preserve-3d;
+      transition: transform .18s ease-out;
+      will-change: transform;
+    }
+
+    /* Purple outer frame: true landscape 16:9. */
+    .comic-panel {
+      position: relative;
+      width: 100%;
+      height: auto !important;
+      min-height: 0 !important;
+      aspect-ratio: 16 / 9 !important;
+      padding: 0 !important;
+      overflow: hidden;
+      isolation: isolate;
+      border: 2px solid rgba(255,255,255,.62);
+      border-radius: clamp(18px, 2.4vw, 28px);
+      background:
+        radial-gradient(rgba(42,20,93,.23) 1.4px, transparent 1.4px) 0 0 / 11px 11px,
+        linear-gradient(135deg, #c3adff 0%, #a17bff 48%, #805be8 100%);
+      box-shadow:
+        0 12px 0 rgba(0,0,0,.34),
+        inset 0 1px 0 rgba(255,255,255,.42);
+      transform: none !important;
+    }
+
+    .comic-panel .speed-lines {
+      position: absolute;
+      inset: -35%;
+      z-index: 0;
+      opacity: .28;
+      pointer-events: none;
+      background: repeating-conic-gradient(
+        from 10deg,
+        transparent 0deg 13deg,
+        rgba(255,255,255,.20) 13deg 13.6deg
+      );
+      animation: spin 65s linear infinite;
+    }
+
+    .comic-panel .big-type {
+      top: 8%;
+      left: 5%;
+      z-index: 1;
+      font-size: clamp(38px, 6.2vw, 76px);
+      line-height: .78;
+      letter-spacing: -3px;
+      opacity: .13;
+      pointer-events: none;
+    }
+
+    /* Black editor casing: also 16:9. Its bezel is an outer shadow,
+       so it does not steal space from the video viewport. */
+    .editor {
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 88% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      aspect-ratio: 16 / 9 !important;
+      display: block !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      background: #050309;
+      border: 0 !important;
+      border-radius: 16px;
+      box-shadow:
+        0 0 0 7px #08070d,
+        0 13px 24px rgba(0,0,0,.30);
+      transform: translate(-50%, -50%) !important;
+      z-index: 2;
+    }
+
+    /* The video itself fills the black casing without cropping or stretching. */
+    .showreel-frame {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 0;
+      min-height: 0;
+      aspect-ratio: 16 / 9 !important;
+      margin: 0 !important;
+      overflow: hidden;
+      border: 0;
+      border-radius: 14px;
+      background: #050309;
+    }
+
+    .showreel-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #050309;
+    }
+
+    .showreel-player .custom-video,
+    .showreel-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 0;
+      background: #050309;
+    }
+
+    /* Window dots and small labels sit over the video, not in an extra
+       header strip, keeping the whole player footprint 16:9. */
+    .editor-top {
+      position: absolute !important;
+      z-index: 6;
+      top: 13px !important;
+      left: 15px !important;
+      right: auto !important;
+      width: auto;
+      height: auto !important;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      pointer-events: none;
+    }
+
+    .editor-top i {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 9px;
+      border-radius: 50%;
+    }
+
+    .showreel-label {
+      position: absolute !important;
+      z-index: 6;
+      top: 11px !important;
+      left: 61px !important;
+      right: auto !important;
+      margin: 0;
+      padding: 4px 7px;
+      border-radius: 4px;
+      color: var(--cyan);
+      background: rgba(8,7,13,.72);
+      font-size: clamp(6px, .8vw, 8px);
+      line-height: 1.4;
+      letter-spacing: 1.1px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .showreel-caption {
+      position: absolute !important;
+      z-index: 6;
+      top: 13px !important;
+      right: 14px !important;
+      bottom: auto !important;
+      left: auto !important;
+      max-width: 42%;
+      margin: 0 !important;
+      padding: 3px 6px;
+      border-radius: 4px;
+      color: rgba(255,249,239,.82);
+      background: rgba(8,7,13,.62);
+      font-size: clamp(5px, .72vw, 7px);
+      line-height: 1.35;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-align: right;
+      pointer-events: none;
+    }
+
+    .showreel-fallback {
+      z-index: 7;
+      border-radius: 14px;
+    }
+
+    /* Stickers overlap the outside edge like the client reference,
+       leaving the central video picture unobstructed. */
+    .sticker.top {
+      z-index: 10;
+      top: 4px;
+      right: -3px;
+      max-width: 66%;
+      padding: 10px 16px;
+      font-size: clamp(15px, 2.1vw, 22px);
+      line-height: 1;
+      white-space: nowrap;
+      transform: translateZ(26px) rotate(6deg);
+    }
+
+    .sticker.bottom {
+      z-index: 10;
+      left: -3px;
+      bottom: 4px;
+      max-width: 68%;
+      padding: 9px 14px;
+      font-size: clamp(14px, 1.9vw, 20px);
+      line-height: 1;
+      white-space: nowrap;
+      transform: translateZ(28px) rotate(-6deg);
+    }
+
+    .burst {
+      z-index: 11;
+      right: -1px;
+      bottom: -2px;
+      width: clamp(66px, 8.5vw, 94px);
+      height: clamp(66px, 8.5vw, 94px);
+      font-size: clamp(16px, 2vw, 22px);
+      transform: translateZ(34px) rotate(9deg);
+    }
+
+    /* Tablet: retain the landscape composition and scale the labels. */
+    @media (max-width: 1000px) {
+      .hero-art {
+        max-width: 100%;
+        padding: 25px 18px 31px;
+      }
+      .comic-panel {
+        aspect-ratio: 16 / 9 !important;
+      }
+      .editor {
+        width: 88% !important;
+      }
+    }
+
+    /* Phone: same 16:9 geometry, simply scaled to the available width. */
+    @media (max-width: 760px) {
+      .hero-art {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 24px 14px 30px;
+      }
+
+      .comic-panel {
+        width: 100%;
+        aspect-ratio: 16 / 9 !important;
+        min-height: 0 !important;
+        border-radius: 17px;
+      }
+
+      .editor {
+        width: 88% !important;
+        border-radius: 12px;
+        box-shadow:
+          0 0 0 5px #08070d,
+          0 9px 18px rgba(0,0,0,.28);
+      }
+
+      .showreel-frame,
+      .showreel-player {
+        border-radius: 10px;
+      }
+
+      .editor-top {
+        top: 8px !important;
+        left: 9px !important;
+        gap: 4px;
+      }
+
+      .editor-top i {
+        width: 6px;
+        height: 6px;
+        flex-basis: 6px;
+      }
+
+      .showreel-label {
+        top: 6px !important;
+        left: 43px !important;
+        padding: 2px 4px;
+        font-size: 5px;
+        letter-spacing: .65px;
+      }
+
+      .showreel-caption {
+        top: 7px !important;
+        right: 7px !important;
+        font-size: 4.5px;
+        letter-spacing: .35px;
+        max-width: 38%;
+      }
+
+      .sticker.top {
+        top: 2px;
+        right: 0;
+        max-width: 70%;
+        padding: 7px 10px;
+        font-size: clamp(11px, 3.1vw, 16px);
+        border-width: 2px;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .sticker.bottom {
+        left: 0;
+        bottom: 1px;
+        max-width: 70%;
+        padding: 7px 9px;
+        font-size: clamp(10px, 2.9vw, 15px);
+        border-width: 2px;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .burst {
+        right: 0;
+        bottom: 0;
+        width: clamp(54px, 15vw, 72px);
+        height: clamp(54px, 15vw, 72px);
+        font-size: clamp(13px, 3.7vw, 17px);
+      }
+    }
+
+    @media (max-width: 380px) {
+      .hero-art {
+        padding: 22px 10px 28px;
+      }
+      .sticker.top {
+        font-size: 10px;
+        padding: 6px 8px;
+      }
+      .sticker.bottom {
+        font-size: 9px;
+        padding: 6px 7px;
+      }
+      .burst {
+        width: 50px;
+        height: 50px;
+        font-size: 12px;
+      }
+      .showreel-caption {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .comic-panel .speed-lines {
+        animation: none !important;
+      }
+    }
+
+
+
+    /* FINAL PURPLE FRAME PROPORTION — only the outer purple panel changes.
+       The black editor casing and the actual video remain exactly 16:9.
+       4:3 gives the purple panel a little more height like the reference,
+       without making it square or excessively tall. */
+    .comic-panel {
+      aspect-ratio: 4 / 3 !important;
+    }
+
+    @media (max-width: 760px) {
+      .comic-panel {
+        aspect-ratio: 4 / 3 !important;
+      }
+    }
+
+
+
+    /* ============================================================
+       FINAL TILTED COMIC COMPOSITION
+       Keep the established purple 4:3 frame and 16:9 editor/video.
+       The outer panel leans gently left; the editor leans right.
+       Existing .hero-art pointer movement remains active.
+       ============================================================ */
+
+    .hero-art {
+      transform-style: preserve-3d;
+      transform-origin: center center;
+      transition: transform .22s ease-out;
+      will-change: transform;
+    }
+
+    .comic-panel {
+      transform: rotate(-3deg) !important;
+      transform-origin: center center;
+    }
+
+    .editor {
+      transform: translate(-50%, -50%) rotate(4deg) !important;
+      transform-origin: center center;
+    }
+
+    /* Keep sticker layers attached to the moving hero composition. */
+    .sticker.top {
+      transform: translateZ(26px) rotate(6deg);
+    }
+
+    .sticker.bottom {
+      transform: translateZ(28px) rotate(-6deg);
+    }
+
+    .burst {
+      transform: translateZ(34px) rotate(9deg);
+    }
+
+    @media (max-width: 1000px) {
+      .comic-panel {
+        transform: rotate(-2.2deg) !important;
+      }
+      .editor {
+        transform: translate(-50%, -50%) rotate(2.8deg) !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .comic-panel {
+        transform: rotate(-1.2deg) !important;
+      }
+      .editor {
+        transform: translate(-50%, -50%) rotate(1.6deg) !important;
+      }
+      .hero-art {
+        transition: transform .26s ease-out;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .comic-panel {
+        transform: rotate(-.7deg) !important;
+      }
+      .editor {
+        transform: translate(-50%, -50%) rotate(1deg) !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-art {
+        transition: none !important;
+      }
+    }
+
+</style>
 </head>
 
 <body>
@@ -1824,7 +2561,9 @@
       <p class="eyebrow">Chapter 02 / The person behind the pixels</p>
       <div class="about-grid">
         <div class="portrait" data-tilt>
-          <video class="meet-me-video" controls playsinline webkit-playsinline preload="none"
+          <video class="meet-me-video" muted loop playsinline webkit-playsinline
+                 preload="none" controlslist="nodownload noplaybackrate noremoteplayback"
+                 disablepictureinpicture disableremoteplayback
                  aria-label="Meet Me animation">
             <source src="videos/meet-me/meet-me.mp4" type="video/mp4">
             Your browser does not support HTML video.
@@ -2221,6 +2960,66 @@
       contacts: "Contacts"
     };
 
+    /* ---------- Meet Me video lifecycle ---------- */
+    const meetVideoElement = document.querySelector(".meet-me-video");
+
+    function startMeetMePlayback() {
+      const video = meetVideoElement;
+      if (!video) return;
+
+      // Muted inline autoplay is supported by modern desktop and mobile browsers.
+      // The video is loaded only while the Meet Me section is active.
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = "auto";
+
+      if (video.readyState === HTMLMediaElement.HAVE_NOTHING) {
+        video.load();
+      }
+
+      const playRequest = video.play();
+      if (playRequest && typeof playRequest.catch === "function") {
+        playRequest.catch(error => {
+          // Autoplay can still be blocked by browser/device policy or media errors.
+          console.info("Meet Me autoplay could not start:", error);
+        });
+      }
+    }
+
+    function stopMeetMePlayback() {
+      const video = meetVideoElement;
+      if (!video) return;
+
+      video.pause();
+      // Start from the beginning next time the visitor opens Meet Me.
+      try {
+        if (Number.isFinite(video.currentTime)) video.currentTime = 0;
+      } catch (_) {
+        // Some browsers do not allow seeking until media metadata is available.
+      }
+      video.preload = "none";
+    }
+
+    // Do not keep the animation playing in a background browser tab.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (meetVideoElement) meetVideoElement.pause();
+      } else if (location.hash === "#meet-me") {
+        startMeetMePlayback();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (meetVideoElement) meetVideoElement.pause();
+    });
+
+    // Remove the browser context menu on this decorative autoplay video.
+    if (meetVideoElement) {
+      meetVideoElement.addEventListener("contextmenu", event => event.preventDefault());
+    }
+
     /* ---------- Routing the five pages ---------- */
     function route(focus = false) {
       let id = location.hash.slice(1) || "introduction";
@@ -2237,9 +3036,9 @@
       const meetVideo = document.querySelector(".meet-me-video");
       if (meetVideo) {
         if (id === "meet-me") {
-          if (meetVideo.readyState === HTMLMediaElement.HAVE_NOTHING) meetVideo.load();
+          startMeetMePlayback();
         } else {
-          meetVideo.pause();
+          stopMeetMePlayback();
         }
       }
 
