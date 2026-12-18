@@ -396,7 +396,7 @@
     .about-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 40px; align-items: center; }
     .portrait {
       width: 100%;
-      aspect-ratio: 9 / 13;
+      aspect-ratio: 9 / 20;
       min-height: 0;
       height: auto;
       display: grid;
@@ -1533,7 +1533,174 @@
       max-height: min(68vh, 760px);
       object-fit: contain;
     }
-</style>
+
+    /* FINAL LAYOUT FIX: keep the tier chooser centered in the viewport. */
+    #budget-pop[popover] {
+      position: fixed;
+      inset: 50% auto auto 50%;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      width: min(440px, calc(100vw - 32px));
+      max-width: calc(100vw - 32px);
+      max-height: min(82dvh, calc(100dvh - 32px));
+      overflow: auto;
+      box-sizing: border-box;
+      z-index: 9999;
+    }
+    #budget-pop[popover]:popover-open {
+      display: block;
+    }
+
+    /* Tighten the comic artwork on phones so the violet panel is not an
+       oversized empty block below the editor preview. */
+    @media (max-width: 760px) {
+      .hero-art {
+        max-width: 460px;
+        padding: 14px 12px 18px;
+      }
+      .comic-panel {
+        min-height: 390px;
+      }
+      .editor {
+        top: 72px;
+        left: 14px;
+        right: 14px;
+      }
+      .sticker.bottom {
+        bottom: -2px;
+      }
+      .burst {
+        width: 96px;
+        height: 96px;
+        right: -4px;
+        bottom: 2px;
+        font-size: 21px;
+      }
+    }
+    @media (max-width: 450px) {
+      .hero-art {
+        max-width: 100%;
+        padding: 12px 10px 16px;
+      }
+      .comic-panel {
+        min-height: 350px;
+      }
+      .editor {
+        top: 64px;
+        left: 12px;
+        right: 12px;
+      }
+      .sticker.top {
+        top: 4px;
+        right: -4px;
+        font-size: 17px;
+        padding: 9px 13px;
+      }
+      .sticker.bottom {
+        left: -3px;
+        bottom: -1px;
+        font-size: 16px;
+        padding: 9px 12px;
+      }
+      .burst {
+        width: 82px;
+        height: 82px;
+        right: -3px;
+        bottom: 2px;
+        font-size: 18px;
+      }
+    }
+    @media (max-height: 620px) {
+      #budget-pop[popover] {
+        max-height: calc(100dvh - 20px);
+      }
+    }
+
+  
+    /* HERO SHOWREEL: keep the video truly 16:9 and size the purple comic
+       panel to the video + editor chrome, instead of leaving a tall blank area. */
+    .comic-panel {
+      min-height: 0 !important;
+      height: auto;
+      padding-bottom: calc(200px + (100% - 82px) * 0.5625);
+    }
+
+    .editor {
+      height: auto !important;
+      min-height: 0;
+      aspect-ratio: auto !important;
+      padding: 0 16px 10px;
+      box-sizing: border-box;
+    }
+
+    .showreel-frame {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      flex: 0 0 auto;
+      margin: 52px 0 0;
+    }
+
+    .showreel-player,
+    .showreel-player .custom-video,
+    .showreel-video {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+    }
+
+    .showreel-caption {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      align-self: flex-end;
+      margin: 8px 0 0;
+      max-width: 100%;
+    }
+
+    @media (max-width: 760px) {
+      .comic-panel {
+        padding-bottom: calc(180px + (100% - 60px) * 0.5625);
+      }
+      .editor {
+        top: 72px;
+        left: 14px;
+        right: 14px;
+        padding-left: 13px;
+        padding-right: 13px;
+      }
+      .showreel-frame {
+        margin-top: 46px;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .comic-panel {
+        padding-bottom: calc(170px + (100% - 56px) * 0.5625);
+      }
+      .editor {
+        top: 64px;
+        left: 12px;
+        right: 12px;
+        padding-left: 11px;
+        padding-right: 11px;
+      }
+      .showreel-frame {
+        margin-top: 42px;
+      }
+      .showreel-caption {
+        margin-top: 6px;
+        font-size: 7px;
+        letter-spacing: .7px;
+      }
+    }
+
+  </style>
 </head>
 
 <body>
@@ -1662,9 +1829,6 @@
             <source src="videos/meet-me/meet-me.mp4" type="video/mp4">
             Your browser does not support HTML video.
           </video>
-          <div class="portrait-sticker a">CUT<br>IT</div>
-          <div class="portrait-sticker b">FAST<br>CUTS</div>
-          <div class="portrait-sticker c">SFX</div>
         </div>
         <div>
           <h2 id="about-heading">A CREATIVE BRAIN<br><span class="accent">A TIMELINE HEART</span></h2>
@@ -2475,19 +2639,44 @@
       const isLocal = location.hostname === "localhost" ||
         location.hostname === "127.0.0.1" || location.protocol === "file:";
       const candidates = [];
+      const addCandidate = path => {
+        if (!path) return;
+        try {
+          candidates.push(new URL(path, document.baseURI).href);
+        } catch (error) {
+          console.warn("Could not resolve portfolio video path:", path, error);
+        }
+      };
 
       if (isLocal) {
-        candidates.push(new URL(cleanPath, document.baseURI).href);
-        const decodedPath = decodeURIComponent(cleanPath);
-        if (decodedPath !== cleanPath) {
-          candidates.push(new URL(decodedPath, document.baseURI).href);
+        // Local development stores category footage inside videos/<category>/.
+        // GitHub Pages stores the same long-form MP4s beside index.html.
+        const filename = cleanPath.split("/").pop();
+        const decodedFilename = decodeURIComponent(filename);
+
+        if (project.label === "Long-form edit") {
+          const longFormNames = new Set([
+            filename,
+            decodedFilename,
+            decodedFilename.replace(/\s+\.mp4$/i, ".mp4"),
+            decodedFilename.replace(/\.mp4$/i, " .mp4")
+          ]);
+          longFormNames.forEach(name => {
+            addCandidate(`videos/long-form/${encodeURIComponent(name)}`);
+          });
         }
+
+        // Preserve explicitly configured category paths and try root as fallback.
+        addCandidate(cleanPath);
+        const decodedPath = decodeURIComponent(cleanPath);
+        if (decodedPath !== cleanPath) addCandidate(decodedPath);
       } else {
-        // The published MP4 was uploaded to the repository root, not videos/short-form/.
+        // Published GitHub Pages MP4s are uploaded to the repository root.
         const filename = decodeURIComponent(cleanPath.split("/").pop());
-        candidates.push(new URL(filename, document.baseURI).href);
-        candidates.push(new URL(cleanPath, document.baseURI).href);
+        addCandidate(filename);
+        addCandidate(cleanPath);
       }
+
       return [...new Set(candidates)];
     }
 
