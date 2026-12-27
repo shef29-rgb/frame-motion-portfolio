@@ -2573,31 +2573,40 @@
 
 
 
-    /* Mobile-only placement: move the showreel caption below the video.
-       It sits in the lower purple-frame space instead of covering the picture. */
+    /* Mobile-only: park the caption below the editor, to the left of POW.
+       Keep it right-aligned in the lower-right purple-frame space. */
     @media (max-width: 760px) {
       .showreel-caption {
         position: absolute !important;
         top: auto !important;
         bottom: -31px !important;
-        left: 50% !important;
-        right: auto !important;
+        left: auto !important;
+        right: 20% !important;
         width: max-content;
-        max-width: 92%;
+        max-width: 66%;
         margin: 0 !important;
-        padding: 3px 7px !important;
-        transform: translateX(-50%);
+        padding: 4px 8px !important;
+        transform: none !important;
         display: block !important;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        text-align: center !important;
-        font-size: clamp(5px, 1.65vw, 7px) !important;
-        letter-spacing: .45px !important;
+        text-align: right !important;
+        font-size: clamp(5px, 1.55vw, 7px) !important;
+        letter-spacing: .5px !important;
         line-height: 1.35 !important;
-        border-radius: 4px;
-        background: rgba(8,7,13,.62) !important;
-        color: rgba(255,249,239,.86) !important;
+        border-radius: 5px;
+        background: rgba(8,7,13,.76) !important;
+        color: rgba(255,249,239,.90) !important;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .showreel-caption {
+        right: 18% !important;
+        bottom: -28px !important;
+        max-width: 68%;
+        font-size: 5px !important;
       }
     }
 
@@ -2831,31 +2840,31 @@
           <p class="eyebrow">Chapter 04 / The collaboration</p>
           <h2 id="reviews-heading">GOOD WORK<br><span class="accent">GOOD WORDS</span></h2>
         </div>
-        <p class="lead">Sample testimonial cards These are layout examples, not real client endorsements</p>
+        <p class="lead">Illustrative testimonial drafts — replace with approved client feedback before publishing</p>
       </div>
       <div class="grid-three">
         <article class="glass card review" data-tilt>
           <div class="quote-icon" aria-hidden="true">&ldquo;</div>
-          <blockquote>Use this space for a client's feedback on how your editing improved their story and brought their creative vision to life</blockquote>
+          <blockquote>The edit brought the whole campaign together. The story felt clear, the pacing kept the energy up, and every shot had a purpose. The final film felt true to the idea we started with.</blockquote>
           <div class="review-person">
             <div class="avatar" aria-hidden="true">01</div>
-            <div><strong>Client name</strong><small>Sample review / Brand project</small></div>
+            <div><strong>Brand Campaign</strong><small>Illustrative sample / Brand film</small></div>
           </div>
         </article>
         <article class="glass card review" data-tilt>
           <div class="quote-icon" aria-hidden="true">&ldquo;</div>
-          <blockquote>Add an approved testimonial about your motion design, attention to detail, and the experience of collaborating with you</blockquote>
+          <blockquote>The motion work made the message easier to follow without making the visuals feel busy. Every detail felt considered, and the final piece came together with the polish we were looking for.</blockquote>
           <div class="review-person">
             <div class="avatar" aria-hidden="true">02</div>
-            <div><strong>Client name</strong><small>Sample review / Motion project</small></div>
+            <div><strong>Motion Design Project</strong><small>Illustrative sample / Motion project</small></div>
           </div>
         </article>
         <article class="glass card review" data-tilt>
           <div class="quote-icon" aria-hidden="true">&ldquo;</div>
-          <blockquote>Feature a creator's real feedback about your pacing, communication, and ability to make their videos feel unmistakably theirs</blockquote>
+          <blockquote>The edit felt like me, just more focused. The pacing was right, the best moments had room to land, and the process felt easy from the first cut to the final version.</blockquote>
           <div class="review-person">
             <div class="avatar" aria-hidden="true">03</div>
-            <div><strong>Client name</strong><small>Sample review / Creator project</small></div>
+            <div><strong>Creator Project</strong><small>Illustrative sample / Creator video</small></div>
           </div>
         </article>
       </div>
