@@ -2571,6 +2571,36 @@
       .video-player.is-buffering::after { animation-duration: 1.8s; }
     }
 
+
+
+    /* Mobile-only placement: move the showreel caption below the video.
+       It sits in the lower purple-frame space instead of covering the picture. */
+    @media (max-width: 760px) {
+      .showreel-caption {
+        position: absolute !important;
+        top: auto !important;
+        bottom: -31px !important;
+        left: 50% !important;
+        right: auto !important;
+        width: max-content;
+        max-width: 92%;
+        margin: 0 !important;
+        padding: 3px 7px !important;
+        transform: translateX(-50%);
+        display: block !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: center !important;
+        font-size: clamp(5px, 1.65vw, 7px) !important;
+        letter-spacing: .45px !important;
+        line-height: 1.35 !important;
+        border-radius: 4px;
+        background: rgba(8,7,13,.62) !important;
+        color: rgba(255,249,239,.86) !important;
+      }
+    }
+
 </style>
 </head>
 
@@ -3044,19 +3074,6 @@
         ]
       },
       {
-        id: "sound-design",
-        name: "Sound Design",
-        kicker: "Hear the difference",
-        blurb: "Dialogue, music, ambience, and effects layered to make every cut feel intentional",
-        color: "#b198ff",
-        comic: "SOUND",
-        subs: [
-          { id: "dialogue-cleanup", name: "Dialogue Cleanup + Music Bed", blurb: "Clearer speech with balanced music that supports rather than competes with the voice", comic: "CLEAR" },
-          { id: "sfx-short", name: "SFX-Driven Short-Form Edit", blurb: "A short edit where carefully timed sound effects add impact and energy", comic: "BOOM" },
-          { id: "ambient-mix", name: "Full Ambient + Music Mix", blurb: "An immersive mix combining atmosphere, music, and balanced levels", comic: "IMMERSIVE" }
-        ]
-      },
-      {
         id: "after-effects",
         name: "After Effects Animation",
         kicker: "Frame by frame",
@@ -3092,9 +3109,6 @@
       { sub: "skin-tone-consistency", title: "Skin-Tone Consistency Reel", cover: "SKIN TONE<br>CHECK", label: "Color grading", color: "#ffa66b", description: "Add a short description of the skin-tone matching work", video: "", poster: "" },
       { sub: "mood-grade", title: "Mood-Based Grade Comparison", cover: "SET THE<br>MOOD", label: "Color grading", color: "#9673ff", description: "Add a short description of the different grade styles shown", video: "", poster: "" },
 
-      { sub: "dialogue-cleanup", title: "Dialogue Cleanup + Music Bed", cover: "VOICE<br>+ MUSIC", label: "Sound design", color: "#67f4e5", description: "Add a short description of dialogue cleanup and music balancing", video: "", poster: "" },
-      { sub: "sfx-short", title: "SFX-Driven Short-Form Edit", cover: "SFX<br>IMPACT", label: "Sound design", color: "#ff5198", description: "Add a short description of sound effects and their timing in the edit", video: "", poster: "" },
-      { sub: "ambient-mix", title: "Full Ambient + Music Mix", cover: "FULL<br>MIX", label: "Sound design", color: "#b198ff", description: "Add a short description of ambience, music, and the final mix", video: "", poster: "" },
 
       { sub: "kinetic-typography", title: "Kinetic Typography", cover: "KINETIC<br>TYPE", label: "After Effects animation", color: "#ff5198", description: "Add a short description of the kinetic typography animation", video: "", poster: "" },
       { sub: "two-d-animation", title: "2D Animation", cover: "2D<br>ANIMATION", label: "After Effects animation", color: "#ffa66b", description: "Add a short description of the 2D animation and its motion style", video: "", poster: "" },
@@ -3156,23 +3170,34 @@
         video.load();
       }
 
-      const playRequest = video.play();
-      if (playRequest && typeof playRequest.catch === "function") {
-        playRequest.catch(error => {
-          // If audible autoplay is refused, continue the loop muted and offer
-          // a visible one-tap sound control. Media/codec errors are not masked.
-          if (tryWithSound && !video.muted) {
-            video.muted = true;
-            video.defaultMuted = true;
-            updateMeetMeSoundButton();
-            const mutedRetry = video.play();
-            if (mutedRetry && typeof mutedRetry.catch === "function") {
-              mutedRetry.catch(retryError => {
-                console.info("Meet Me video could not start:", retryError);
-              });
+      const playMeetMe = () => {
+        const playRequest = video.play();
+        if (playRequest && typeof playRequest.catch === "function") {
+          playRequest.catch(error => {
+            if (tryWithSound && !video.muted) {
+              video.muted = true;
+              video.defaultMuted = true;
+              updateMeetMeSoundButton();
+              const mutedRetry = video.play();
+              if (mutedRetry && typeof mutedRetry.catch === "function") {
+                mutedRetry.catch(retryError => {
+                  console.info("Meet Me video could not start:", retryError);
+                });
+              }
+            } else {
+              console.info("Meet Me autoplay could not start:", error);
             }
-          } else {
-            console.info("Meet Me autoplay could not start:", error);
+          });
+        }
+      };
+
+      if (tryWithSound) {
+        // Preserve the direct navigation-tap gesture for audible playback.
+        playMeetMe();
+      } else {
+        waitForVideoBuffer(video, 1.5, 9000).then(ready => {
+          if (ready && location.hash === "#meet-me" && !document.hidden) {
+            playMeetMe();
           }
         });
       }
@@ -3528,10 +3553,79 @@
     function prepareVideoForPlayback(media) {
       if (!media) return;
       media.preload = "auto";
+      try {
+        media.fetchPriority = "high";
+        media.setAttribute("fetchpriority", "high");
+      } catch (_) {
+        /* fetchPriority is a progressive enhancement; preload still applies. */
+      }
       if (media.readyState === HTMLMediaElement.HAVE_NOTHING &&
           (media.currentSrc || media.src || media.querySelector("source")?.src)) {
         media.load();
       }
+    }
+
+    function getBufferedSecondsAhead(media) {
+      if (!media || !media.buffered || !media.buffered.length) return 0;
+      const current = Number.isFinite(media.currentTime) ? media.currentTime : 0;
+      for (let i = 0; i < media.buffered.length; i += 1) {
+        const start = media.buffered.start(i);
+        const end = media.buffered.end(i);
+        if (current >= start - 0.15 && current <= end + 0.15) {
+          return Math.max(0, end - current);
+        }
+      }
+      return 0;
+    }
+
+    // Wait for a short playback buffer before starting. This helps avoid the
+    // immediate start-then-freeze behaviour on slower mobile connections.
+    function waitForVideoBuffer(media, targetSeconds = 2.5, timeoutMs = 12000) {
+      if (!media) return Promise.resolve(false);
+
+      const enoughBuffer = () => {
+        if (media.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return false;
+        const duration = Number.isFinite(media.duration) ? media.duration : Infinity;
+        return duration <= targetSeconds ||
+          getBufferedSecondsAhead(media) >= targetSeconds ||
+          media.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA;
+      };
+
+      if (enoughBuffer()) return Promise.resolve(true);
+
+      return new Promise(resolve => {
+        let settled = false;
+        let timer;
+        let poller;
+
+        const finish = result => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          clearInterval(poller);
+          ["progress", "loadeddata", "canplay", "canplaythrough", "error", "abort"].forEach(type => {
+            media.removeEventListener(type, check);
+          });
+          resolve(result);
+        };
+
+        const check = () => {
+          if (media.error) return finish(false);
+          if (enoughBuffer()) finish(true);
+        };
+
+        ["progress", "loadeddata", "canplay", "canplaythrough", "error", "abort"].forEach(type => {
+          media.addEventListener(type, check);
+        });
+
+        poller = setInterval(check, 250);
+        timer = setTimeout(() => {
+          // Never leave the viewer waiting indefinitely; use the first frame
+          // only as a last-resort fallback after the buffer wait.
+          finish(media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA);
+        }, timeoutMs);
+        check();
+      });
     }
 
     function setupCustomVideoPlayer(player) {
@@ -3546,9 +3640,9 @@
       if (!media || !playButton || !playIcon || !timeLabel || !seek || !muteButton || !fullscreenButton) return;
 
       let controlsTimer;
+      let pendingStart = false;
+      let startRequestId = 0;
 
-      // Same interaction on every custom player: controls stay visible when
-      // paused, fade after playback begins, and briefly return on interaction.
       const revealControls = () => {
         player.classList.remove("controls-hidden");
         clearTimeout(controlsTimer);
@@ -3587,28 +3681,66 @@
         muteButton.setAttribute("aria-label", media.muted || media.volume === 0 ? "Unmute audio" : "Mute audio");
       };
 
-      playButton.addEventListener("click", async () => {
-        if (media.paused || media.ended) {
-          try {
-            prepareVideoForPlayback(media);
-            await media.play();
-          } catch (error) {
-            console.warn("Video playback could not start:", error);
-          }
-        } else {
-          media.pause();
-        }
+      const cancelPendingStart = () => {
+        startRequestId += 1;
+        pendingStart = false;
+        player.classList.remove("is-buffering");
+        player.setAttribute("aria-busy", "false");
         updatePlayState();
-      });
+      };
 
-      media.addEventListener("click", () => {
-        if (media.paused || media.ended) {
+      const startPlayback = async () => {
+        if (pendingStart) {
+          cancelPendingStart();
+          return;
+        }
+
+        pendingStart = true;
+        const requestId = ++startRequestId;
+        player.classList.add("is-buffering");
+        player.setAttribute("aria-busy", "true");
+
+        try {
           prepareVideoForPlayback(media);
-          media.play().catch(error => console.warn("Video playback could not start:", error));
+          pauseOtherVideos(media);
+
+          const ready = await waitForVideoBuffer(media, 2.5, 12000);
+          if (requestId !== startRequestId) return;
+          if (!ready) {
+            throw new Error("The video has not buffered enough to start yet.");
+          }
+
+          await media.play();
+        } catch (error) {
+          if (requestId === startRequestId) {
+            console.warn("Video playback could not start:", error);
+            player.classList.remove("is-buffering");
+            player.setAttribute("aria-busy", "false");
+          }
+        } finally {
+          if (requestId === startRequestId) {
+            pendingStart = false;
+            if (media.paused) {
+              player.classList.remove("is-buffering");
+              player.setAttribute("aria-busy", "false");
+            }
+            updatePlayState();
+          }
+        }
+      };
+
+      const togglePlayback = () => {
+        if (pendingStart) {
+          cancelPendingStart();
+        } else if (media.paused || media.ended) {
+          startPlayback();
         } else {
           media.pause();
         }
-      });
+      };
+
+      playButton.addEventListener("click", togglePlayback);
+      media.addEventListener("click", togglePlayback);
 
       media.addEventListener("play", () => {
         pauseOtherVideos(media);
@@ -3680,8 +3812,6 @@
       });
 
       media.addEventListener("contextmenu", event => event.preventDefault());
-
-      // Reveal on mouse movement, touch, or keyboard focus for every player.
       player.addEventListener("pointermove", revealControls, { passive: true });
       player.addEventListener("pointerdown", revealControls, { passive: true });
       player.addEventListener("touchstart", revealControls, { passive: true });
@@ -3840,6 +3970,7 @@
       video.pause();
       video.preload = "auto";
       video.fetchPriority = "high";
+      video.setAttribute("fetchpriority", "high");
       video.src = projectVideoCandidates[index];
       if (activeProject && activeProject.poster) video.poster = activeProject.poster;
       video.load();
@@ -3902,6 +4033,7 @@
       projectPlayer.setAttribute("aria-busy", "false");
       video.preload = "none";
       video.fetchPriority = "auto";
+      video.setAttribute("fetchpriority", "auto");
       resetProjectVideoAspect();
       video.removeAttribute("src");
       video.removeAttribute("poster");
