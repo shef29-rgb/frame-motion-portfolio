@@ -1495,13 +1495,14 @@
         backdrop-filter: blur(4px) saturate(175%) brightness(1.06);
       }
     }
-    /* Showreel controls: hide only the bottom control bar while the showreel plays. */
-    .showreel-player .video-controls {
+    /* Universal YouTube-style controls: visible while paused, fade away
+       during playback, and reappear briefly on pointer/touch interaction. */
+    .video-player .video-controls {
       opacity: 1;
       visibility: visible;
-      transition: opacity .3s ease, visibility .3s ease;
+      transition: opacity .28s ease, visibility .28s ease;
     }
-    .showreel-player.is-playing.controls-hidden .video-controls {
+    .video-player.is-playing.controls-hidden .video-controls {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -3544,16 +3545,18 @@
       const fullscreenButton = player.querySelector("[data-video-fullscreen]");
       if (!media || !playButton || !playIcon || !timeLabel || !seek || !muteButton || !fullscreenButton) return;
 
-      const isShowreel = player.id === "showreel-player";
       let controlsTimer;
 
-      const showShowreelControls = () => {
-        if (!isShowreel) return;
+      // Same interaction on every custom player: controls stay visible when
+      // paused, fade after playback begins, and briefly return on interaction.
+      const revealControls = () => {
         player.classList.remove("controls-hidden");
         clearTimeout(controlsTimer);
         if (!media.paused && !media.ended) {
           controlsTimer = setTimeout(() => {
-            player.classList.add("controls-hidden");
+            if (!media.paused && !media.ended) {
+              player.classList.add("controls-hidden");
+            }
           }, 1800);
         }
       };
@@ -3563,22 +3566,22 @@
         playIcon.textContent = playing ? "Ⅱ" : "▶";
         playButton.setAttribute("aria-label", playing ? "Pause video" : "Play video");
         playButton.setAttribute("aria-pressed", String(playing));
+        player.classList.toggle("is-playing", playing);
 
-        if (isShowreel) {
-          player.classList.toggle("is-playing", playing);
-          if (playing) {
-            showShowreelControls();
-          } else {
-            clearTimeout(controlsTimer);
-            player.classList.remove("controls-hidden");
-          }
+        if (playing) {
+          revealControls();
+        } else {
+          clearTimeout(controlsTimer);
+          player.classList.remove("controls-hidden");
         }
       };
+
       const updateTime = () => {
         const duration = Number.isFinite(media.duration) ? media.duration : 0;
         timeLabel.textContent = `${formatVideoTime(media.currentTime)} / ${formatVideoTime(duration)}`;
         seek.value = duration > 0 ? String((media.currentTime / duration) * 100) : "0";
       };
+
       const updateMute = () => {
         muteButton.textContent = media.muted || media.volume === 0 ? "×" : "♪";
         muteButton.setAttribute("aria-label", media.muted || media.volume === 0 ? "Unmute audio" : "Mute audio");
@@ -3597,6 +3600,7 @@
         }
         updatePlayState();
       });
+
       media.addEventListener("click", () => {
         if (media.paused || media.ended) {
           prepareVideoForPlayback(media);
@@ -3605,6 +3609,7 @@
           media.pause();
         }
       });
+
       media.addEventListener("play", () => {
         pauseOtherVideos(media);
         player.classList.remove("is-buffering");
@@ -3630,6 +3635,7 @@
       media.addEventListener("playing", () => {
         player.classList.remove("is-buffering");
         player.setAttribute("aria-busy", "false");
+        revealControls();
       });
       media.addEventListener("pause", () => {
         player.classList.remove("is-buffering");
@@ -3640,20 +3646,25 @@
       media.addEventListener("error", () => {
         player.classList.remove("is-buffering");
         player.setAttribute("aria-busy", "false");
+        clearTimeout(controlsTimer);
+        player.classList.remove("controls-hidden");
       });
       media.addEventListener("timeupdate", updateTime);
       media.addEventListener("loadedmetadata", updateTime);
       media.addEventListener("durationchange", updateTime);
+
       seek.addEventListener("input", () => {
         if (Number.isFinite(media.duration) && media.duration > 0) {
           media.currentTime = (Number(seek.value) / 100) * media.duration;
           updateTime();
         }
       });
+
       muteButton.addEventListener("click", () => {
         media.muted = !media.muted;
         updateMute();
       });
+
       fullscreenButton.addEventListener("click", async () => {
         try {
           if (document.fullscreenElement === player) {
@@ -3667,20 +3678,19 @@
           console.warn("Full-screen playback is unavailable in this browser:", error);
         }
       });
+
       media.addEventListener("contextmenu", event => event.preventDefault());
 
-      if (isShowreel) {
-        player.addEventListener("pointermove", showShowreelControls, { passive: true });
-        player.addEventListener("pointerdown", showShowreelControls, { passive: true });
-        player.addEventListener("touchstart", showShowreelControls, { passive: true });
-        player.addEventListener("focusin", showShowreelControls);
-      }
+      // Reveal on mouse movement, touch, or keyboard focus for every player.
+      player.addEventListener("pointermove", revealControls, { passive: true });
+      player.addEventListener("pointerdown", revealControls, { passive: true });
+      player.addEventListener("touchstart", revealControls, { passive: true });
+      player.addEventListener("focusin", revealControls);
 
       updatePlayState();
       updateTime();
       updateMute();
     }
-
     setupCustomVideoPlayer(document.getElementById("showreel-player"));
     setupCustomVideoPlayer(document.getElementById("project-player"));
 
