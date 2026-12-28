@@ -2573,40 +2573,106 @@
 
 
 
-    /* Mobile-only: park the caption below the editor, to the left of POW.
-       Keep it right-aligned in the lower-right purple-frame space. */
+
+
+
+    /* FINAL MOBILE SHOWREEL CAPTION POSITION
+       Right-corner placement below the black 16:9 editor, just left/above POW.
+       Desktop positioning and all other hero elements remain untouched. */
     @media (max-width: 760px) {
-      .showreel-caption {
+      .editor .showreel-caption {
         position: absolute !important;
         top: auto !important;
-        bottom: -31px !important;
+        right: 2.5% !important;
+        bottom: -22px !important;
         left: auto !important;
-        right: 12% !important;
-        width: max-content;
-        max-width: 66%;
+        width: max-content !important;
+        max-width: 74% !important;
         margin: 0 !important;
         padding: 4px 8px !important;
         transform: none !important;
         display: block !important;
-        white-space: nowrap;
+        white-space: nowrap !important;
         overflow: hidden;
         text-overflow: ellipsis;
         text-align: right !important;
-        font-size: clamp(5px, 1.55vw, 7px) !important;
+        font-size: clamp(5px, 1.55vw, 6px) !important;
         letter-spacing: .5px !important;
         line-height: 1.35 !important;
         border-radius: 5px;
-        background: rgba(8,7,13,.76) !important;
-        color: rgba(255,249,239,.90) !important;
+        background: rgba(8,7,13,.78) !important;
+        color: rgba(255,249,239,.92) !important;
+        z-index: 12 !important;
       }
     }
 
     @media (max-width: 380px) {
-      .showreel-caption {
-        right: 18% !important;
-        bottom: -28px !important;
-        max-width: 68%;
+      .editor .showreel-caption {
+        right: 2.5% !important;
+        bottom: -22px !important;
+        max-width: 74% !important;
         font-size: 5px !important;
+      }
+    }
+
+
+    /* FINAL FINISH — frosted-glass comic captions in the Meet Me section.
+       Keeps the original placement, tilt, typography and speech-bubble tails. */
+    .captions .caption {
+      border: 1px solid rgba(255,255,255,.20);
+      border-radius: 16px;
+      color: rgba(255,249,239,.96);
+      background:
+        radial-gradient(135% 180% at 4% 0%, rgba(255,255,255,.15), transparent 52%),
+        radial-gradient(100% 150% at 100% 100%, rgba(150,115,255,.13), transparent 58%),
+        linear-gradient(135deg, rgba(48,40,65,.76), rgba(13,12,23,.82));
+      -webkit-backdrop-filter: blur(15px) saturate(155%);
+      backdrop-filter: blur(15px) saturate(155%);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.26),
+        inset 0 -1px 0 rgba(255,255,255,.05),
+        0 12px 30px rgba(0,0,0,.25),
+        0 0 20px rgba(150,115,255,.06);
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .captions .caption:nth-child(even) {
+      background:
+        radial-gradient(135% 180% at 4% 0%, rgba(255,255,255,.17), transparent 54%),
+        radial-gradient(100% 150% at 100% 100%, rgba(255,81,152,.10), transparent 58%),
+        linear-gradient(135deg, rgba(53,43,72,.78), rgba(20,17,32,.84));
+    }
+
+    .captions .caption::after {
+      border-top-color: rgba(20,17,31,.92);
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,.22));
+    }
+
+    .captions .caption:nth-child(even)::after {
+      border-top-color: rgba(31,25,45,.94);
+    }
+
+    .captions .caption b {
+      text-shadow: 0 0 14px rgba(250,255,67,.12);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .captions .caption:hover {
+        border-color: rgba(255,255,255,.34);
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,.30),
+          inset 0 -1px 0 rgba(255,255,255,.06),
+          0 16px 36px rgba(0,0,0,.30),
+          0 0 24px rgba(150,115,255,.10);
+      }
+    }
+
+    /* A lighter blur on phones keeps the glass finish without overworking
+       mobile GPUs; layout and original caption positions stay the same. */
+    @media (max-width: 760px) {
+      .captions .caption {
+        -webkit-backdrop-filter: blur(7px) saturate(140%);
+        backdrop-filter: blur(7px) saturate(140%);
       }
     }
 
@@ -2681,7 +2747,7 @@
               <p class="showreel-label">SHORT-INTRODUCTION</p>
               <div class="showreel-frame">
                 <div class="video-player showreel-player" id="showreel-player">
-                  <video class="showreel-video custom-video" id="showreel-video" width="1920" height="1080" playsinline preload="metadata" fetchpriority="high" controlslist="nodownload noremoteplayback" disablepictureinpicture>
+                  <video class="showreel-video custom-video" id="showreel-video" width="1920" height="1080" playsinline preload="metadata" fetchpriority="low" controlslist="nodownload noremoteplayback" disablepictureinpicture>
                     <source src="./showreel.mp4" type="video/mp4">
                     Your browser does not support HTML video
                   </video>
@@ -3027,9 +3093,7 @@
         subs: [
           { id: "long-form-concert", name: "Long-Form Concert Video Editing", blurb: "Full-length concert edits that preserve the energy, flow, and atmosphere of a live performance", comic: "FULL SET" },
           { id: "short-form-concert", name: "Short-Form Concert Video Editing", blurb: "Punchy vertical and short edits that bring the biggest moments of a concert to life", comic: "QUICK CUT" },
-          { id: "live-performance-highlights", name: "Live Performance Highlights", blurb: "A focused collection of standout performances, crowd reactions, and memorable stage moments", comic: "HIGHLIGHTS" },
-          { id: "concert-aftermovies", name: "Concert Aftermovies", blurb: "Cinematic recaps that capture the atmosphere, emotion, and story of an event", comic: "AFTERMOVIE" },
-          { id: "promotional-teasers-trailers", name: "Promotional Teasers & Trailers", blurb: "Energetic promotional edits designed to build anticipation and make audiences want to be there", comic: "COMING UP" }
+          { id: "live-performance-highlights", name: "Live Performance Highlights", blurb: "A focused collection of standout performances, crowd reactions, and memorable stage moments", comic: "HIGHLIGHTS" }
         ]
       },
       {
@@ -3070,19 +3134,6 @@
         ]
       },
       {
-        id: "color-grading",
-        name: "Color Grading",
-        kicker: "Mood / tone / finish",
-        blurb: "Color work that creates a deliberate mood while keeping faces and footage consistent",
-        color: "#67f4e5",
-        comic: "GRADE",
-        subs: [
-          { id: "flat-to-cinematic", name: "Before/After Flat-to-Cinematic Grade", blurb: "A clear before-and-after comparison showing a flat image transformed into a cinematic look", comic: "GLOW" },
-          { id: "skin-tone-consistency", name: "Skin-Tone Consistency Reel", blurb: "A grading reel focused on natural, consistent skin tones across different shots", comic: "NATURAL" },
-          { id: "mood-grade", name: "Mood-Based Grade Comparison", blurb: "Different color moods applied to footage to show how grading changes the feeling", comic: "MOOD" }
-        ]
-      },
-      {
         id: "after-effects",
         name: "After Effects Animation",
         kicker: "Frame by frame",
@@ -3101,32 +3152,26 @@
     const projects = [
       { sub: "hook-insight", title: "Hook-Driven Insight Short", cover: "HOOK<br>+ INSIGHT", label: "Short-form edit", color: "#ff5198", description: "A hook-driven short-form edit showcasing a strong opening, focused insight, and engaging pacing", video: "videos/short-form/Viral%202026%20Short%20Linked%20Comp%2001%20%282%29%20%281%29.mp4", poster: "" },
       { sub: "story-arc", title: "Story-Arc Short", cover: "STORY<br>ARC", label: "Short-form edit", color: "#ff75ab", description: "Add a short description of the story and its beginning, middle, and payoff", video: "videos/short-form/story-arc.mp4", poster: "" },
-      { sub: "controversial-soundbite", title: "Controversial Soundbite Short", cover: "BOLD<br>TAKE", label: "Short-form edit", color: "#ffa66b", description: "Add a short description of the soundbite, context, captions, and pacing", video: "", poster: "" },
-      { sub: "listicle-quick-tip", title: "Listicle/Quick-Tip Short", cover: "QUICK<br>TIPS", label: "Short-form edit", color: "#faff43", description: "Add a short description of the listicle or quick-tip edit", video: "", poster: "" },
+      { sub: "controversial-soundbite", title: "Controversial Soundbite Short", cover: "BOLD<br>TAKE", label: "Short-form edit", color: "#ffa66b", description: "Add a short description of the soundbite, context, captions, and pacing", video: "videos/short-form/controversial%20sound-bite%20podcast.mp4", poster: "" },
+      { sub: "listicle-quick-tip", title: "Listicle/Quick-Tip Short", cover: "QUICK<br>TIPS", label: "Short-form edit", color: "#faff43", description: "Add a short description of the listicle or quick-tip edit", video: "videos/short-form/lisctle%20quick-tip%20short%20-form.mp4", poster: "" },
 
       { sub: "talking-head", title: "Talking-Head Tutorial/Explainer", cover: "TALKING<br>HEAD", label: "Long-form edit", color: "#9673ff", description: "A presenter-led tutorial edited with purposeful cuts, clear pacing, and supporting visuals", video: "talking-head-tutorial.mp4", poster: "" },
       { sub: "podcast-interview", title: "Podcast/Interview Full Episode Edit", cover: "PODCAST<br>EPISODE", label: "Long-form edit", color: "#a8c5ff", description: "A full conversation edit focused on clean dialogue, natural reactions, and a steady viewing rhythm", video: "podcast-interview%20.mp4", poster: "" },
       { sub: "product-saas", title: "Product/SaaS Walkthrough", cover: "PRODUCT<br>TOUR", label: "Long-form edit", color: "#ffa66b", description: "A guided product walkthrough designed to make features, steps, and user flows easy to follow", video: "product-saas-walkthrough.mp4", poster: "" },
 
-      { sub: "doc-profile", title: "Short Documentary-Style Profile", cover: "HUMAN<br>STORY", label: "Documentary edit", color: "#ffa66b", description: "Add a short description of the person, story, and documentary approach", video: "", poster: "" },
-      { sub: "mini-documentary", title: "Issue/Topic Mini-Documentary", cover: "MINI<br>DOC", label: "Documentary edit", color: "#67f4e5", description: "Add a short description of the topic and how the edit presents it", video: "", poster: "" },
+      { sub: "doc-profile", title: "Short Documentary-Style Profile", cover: "HUMAN<br>STORY", label: "Documentary edit", color: "#ffa66b", description: "Add a short description of the person, story, and documentary approach", video: "videos/documentary/short%20documentary%20style%20-profile%20.mp4", poster: "" },
+      { sub: "mini-documentary", title: "Issue/Topic Mini-Documentary", cover: "MINI<br>DOC", label: "Documentary edit", color: "#67f4e5", description: "Add a short description of the topic and how the edit presents it", video: "videos/documentary/issue%20topic%20mini%20documentary%20.mp4", poster: "" },
 
-      { sub: "animated-explainer", title: "Explainer with Animated Graphics", cover: "IDEAS<br>IN MOTION", label: "Motion graphics", color: "#faff43", description: "Add a short description of the graphics and the idea they explain", video: "", poster: "" },
+      { sub: "animated-explainer", title: "Explainer with Animated Graphics", cover: "IDEAS<br>IN MOTION", label: "Motion graphics", color: "#faff43", description: "Add a short description of the graphics and the idea they explain", video: "videos/motion-graphics/explainer%20with%20animated%20graphics%20.mp4", poster: "" },
       { sub: "lower-thirds-titles", title: "Lower-Thirds and Title Sequence Pack", cover: "TITLES<br>+ TYPE", label: "Motion graphics", color: "#b198ff", description: "Add a short description of the title pack and animation style", video: "", poster: "" },
-
-      { sub: "flat-to-cinematic", title: "Before/After Flat-to-Cinematic Grade", cover: "FLAT TO<br>FILM", label: "Color grading", color: "#67f4e5", description: "Add a short description of the before-and-after grade", video: "", poster: "" },
-      { sub: "skin-tone-consistency", title: "Skin-Tone Consistency Reel", cover: "SKIN TONE<br>CHECK", label: "Color grading", color: "#ffa66b", description: "Add a short description of the skin-tone matching work", video: "", poster: "" },
-      { sub: "mood-grade", title: "Mood-Based Grade Comparison", cover: "SET THE<br>MOOD", label: "Color grading", color: "#9673ff", description: "Add a short description of the different grade styles shown", video: "", poster: "" },
 
 
       { sub: "kinetic-typography", title: "Kinetic Typography", cover: "KINETIC<br>TYPE", label: "After Effects animation", color: "#ff5198", description: "Add a short description of the kinetic typography animation", video: "", poster: "" },
       { sub: "two-d-animation", title: "2D Animation", cover: "2D<br>ANIMATION", label: "After Effects animation", color: "#ffa66b", description: "Add a short description of the 2D animation and its motion style", video: "", poster: "" },
 
       { sub: "long-form-concert", title: "Live Music Visual Production", cover: "LIVE MUSIC<br>VISUALS", label: "Concert visual production", color: "#65b8ff", description: "A live music visual production capturing the atmosphere, performance, and energy of the event", video: "videos/Concert%20%26%20Celebration%20Films/long-form%20concert.mp4", poster: "" },
-      { sub: "short-form-concert", title: "Concert Social Cut", cover: "LIVE<br>ENERGY", label: "Short-form concert edit", color: "#ff5198", description: "A high-impact short-form edit built around the strongest moments, crowd energy, and rhythm of the performance", video: "", poster: "" },
+      { sub: "short-form-concert", title: "Concert Social Cut", cover: "LIVE<br>ENERGY", label: "Short-form concert edit", color: "#ff5198", description: "A high-impact short-form edit built around the strongest moments, crowd energy, and rhythm of the performance", video: "videos/Concert%20%26%20Celebration%20Films/short-form%20concert.mp4", poster: "" },
       { sub: "live-performance-highlights", title: "Live Performance Highlights", cover: "ON<br>STAGE", label: "Performance highlights", color: "#67f4e5", description: "A highlight edit bringing together standout stage moments, audience reactions, and the atmosphere of the show", video: "", poster: "" },
-      { sub: "concert-aftermovies", title: "Concert Aftermovie", cover: "THE<br>AFTERGLOW", label: "Event aftermovie", color: "#9673ff", description: "A cinematic recap that turns the music, people, and atmosphere of the event into one memorable story", video: "", poster: "" },
-      { sub: "promotional-teasers-trailers", title: "Concert Promotional Teaser", cover: "FEEL<br>THE LIVE", label: "Promotional teaser", color: "#ffa66b", description: "A punchy promotional teaser designed to build anticipation and make the next event impossible to miss", video: "", poster: "" }
     ];
 
     const pages = [...document.querySelectorAll(".page")];
@@ -3589,7 +3634,7 @@
 
     // Wait for a short playback buffer before starting. This helps avoid the
     // immediate start-then-freeze behaviour on slower mobile connections.
-    function waitForVideoBuffer(media, targetSeconds = 2.5, timeoutMs = 12000) {
+    function waitForVideoBuffer(media, targetSeconds = 2.0, timeoutMs = 8000) {
       if (!media) return Promise.resolve(false);
 
       const enoughBuffer = () => {
@@ -3713,7 +3758,7 @@
           prepareVideoForPlayback(media);
           pauseOtherVideos(media);
 
-          const ready = await waitForVideoBuffer(media, 2.5, 12000);
+          const ready = await waitForVideoBuffer(media, 2.0, 8000);
           if (requestId !== startRequestId) return;
           if (!ready) {
             throw new Error("The video has not buffered enough to start yet.");
@@ -3757,18 +3802,30 @@
         player.setAttribute("aria-busy", "false");
         updatePlayState();
       });
-      media.addEventListener("waiting", () => {
-        if (!media.paused) {
-          player.classList.add("is-buffering");
-          player.setAttribute("aria-busy", "true");
+      const showBufferingState = () => {
+        if (media.paused) return;
+        player.classList.add("is-buffering");
+        player.setAttribute("aria-busy", "true");
+        // Keep the controls available while the viewer waits for data.
+        player.classList.remove("controls-hidden");
+        revealControls();
+      };
+
+      const clearBufferingState = () => {
+        if (media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          player.classList.remove("is-buffering");
+          player.setAttribute("aria-busy", "false");
         }
-      });
+      };
+
+      media.addEventListener("waiting", showBufferingState);
       media.addEventListener("stalled", () => {
         if (!media.paused && media.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
-          player.classList.add("is-buffering");
-          player.setAttribute("aria-busy", "true");
+          showBufferingState();
         }
       });
+      media.addEventListener("seeking", showBufferingState);
+      media.addEventListener("seeked", clearBufferingState);
       media.addEventListener("canplay", () => {
         player.classList.remove("is-buffering");
         player.setAttribute("aria-busy", "false");
@@ -3923,57 +3980,105 @@
     let projectVideoCandidates = [];
     let projectVideoCandidateIndex = -1;
 
+    function decodeVideoPath(path) {
+      return path.split("/").map(segment => {
+        try { return decodeURIComponent(segment); }
+        catch (_) { return segment; }
+      }).join("/");
+    }
+
+    function encodeVideoPath(path) {
+      return path.split("/").map(segment => encodeURIComponent(segment)).join("/");
+    }
+
+    function buildVideoFilenameVariants(filename) {
+      const decoded = (() => {
+        try { return decodeURIComponent(filename); }
+        catch (_) { return filename; }
+      })();
+
+      const match = decoded.match(/^(.*?)(\.[a-z0-9]{2,5})$/i);
+      if (!match) return [...new Set([decoded])];
+
+      const stem = match[1];
+      const extension = match[2];
+      const stems = [
+        stem,
+        stem.trim(),
+        stem.replace(/\s+/g, " ").trim(),
+        stem.replace(/\s*-\s*/g, "-"),
+        stem.replace(/\s*-\s*/g, " -"),
+        stem.replace(/\s*-\s*/g, "- "),
+        stem.replace(/\s*-\s*/g, " - ")
+      ];
+
+      const variants = new Set();
+      // Preserve the exact filename first, including a literal space before
+      // ".mp4" when that is how the file appears in Windows Explorer.
+      variants.add(decoded);
+
+      stems.forEach(value => {
+        variants.add(`${value}${extension}`);
+        variants.add(`${value.trimEnd()} ${extension}`);
+      });
+
+      return [...variants].filter(Boolean);
+    }
+
     function buildProjectVideoCandidates(project) {
       if (!project.video) return [];
+
       const rawPath = project.video.trim();
       if (/^(https?:|blob:|data:|file:)/i.test(rawPath)) return [rawPath];
 
-      const cleanPath = rawPath.replace(/^\.\//, "").replace(/^\/+/, "");
+      const decodedPath = decodeVideoPath(
+        rawPath.replace(/^\.\//, "").replace(/^\/+/, "")
+      );
+      const parts = decodedPath.split("/");
+      const filename = parts.pop();
+      const folderPath = parts.join("/");
+      const filenameVariants = buildVideoFilenameVariants(filename);
       const isLocal = location.hostname === "localhost" ||
-        location.hostname === "127.0.0.1" || location.protocol === "file:";
+        location.hostname === "127.0.0.1" ||
+        location.protocol === "file:";
+
       const candidates = [];
-      const addCandidate = path => {
+      const seen = new Set();
+
+      const addPath = path => {
         if (!path) return;
         try {
-          candidates.push(new URL(path, document.baseURI).href);
+          const url = new URL(encodeVideoPath(path), document.baseURI).href;
+          if (!seen.has(url)) {
+            seen.add(url);
+            candidates.push(url);
+          }
         } catch (error) {
           console.warn("Could not resolve portfolio video path:", path, error);
         }
       };
 
       if (isLocal) {
-        // Local development stores category footage inside videos/<category>/.
-        // GitHub Pages stores the same long-form MP4s beside index.html.
-        const filename = cleanPath.split("/").pop();
-        const decodedFilename = decodeURIComponent(filename);
+        // Local Live Server: exact category-folder location first.
+        addPath(decodedPath);
+        filenameVariants.forEach(name => addPath(`${folderPath}/${name}`));
 
+        // Retain compatibility with the older long-form preview folder.
         if (project.label === "Long-form edit") {
-          const longFormNames = new Set([
-            filename,
-            decodedFilename,
-            decodedFilename.replace(/\s+\.mp4$/i, ".mp4"),
-            decodedFilename.replace(/\.mp4$/i, " .mp4")
-          ]);
-          longFormNames.forEach(name => {
-            addCandidate(`videos/long-form/${encodeURIComponent(name)}`);
-          });
+          filenameVariants.forEach(name => addPath(`videos/long-form/${name}`));
         }
-
-        // Preserve explicitly configured category paths and try root as fallback.
-        addCandidate(cleanPath);
-        const decodedPath = decodeURIComponent(cleanPath);
-        if (decodedPath !== cleanPath) addCandidate(decodedPath);
       } else {
-        // Published GitHub Pages MP4s are uploaded to the repository root.
-        const filename = decodeURIComponent(cleanPath.split("/").pop());
-        addCandidate(filename);
-        addCandidate(cleanPath);
+        // GitHub upload screenshot shows MP4s being placed beside index.html.
+        // Try exact repository-root filenames first, then category folders.
+        filenameVariants.forEach(name => addPath(name));
+        addPath(decodedPath);
+        filenameVariants.forEach(name => addPath(`${folderPath}/${name}`));
       }
 
-      return [...new Set(candidates)];
+      return candidates;
     }
 
-    function loadProjectVideoCandidate(index) {
+        function loadProjectVideoCandidate(index) {
       if (index < 0 || index >= projectVideoCandidates.length) return false;
       projectVideoCandidateIndex = index;
       video.pause();
