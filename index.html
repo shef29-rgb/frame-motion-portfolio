@@ -2676,6 +2676,21 @@
       }
     }
 
+
+    /* FINAL INTERACTION POLISH — restrained press feedback, no layout shifts. */
+    .cat-card, .sub-card, .back, .btn, nav a, .project-button {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cat-card:active, .sub-card:active, .back:active, .btn:active {
+      filter: brightness(1.06);
+      transition-duration: .09s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cat-card:active, .sub-card:active, .back:active, .btn:active {
+        transition: none !important;
+      }
+    }
+
 </style>
 </head>
 
@@ -3363,8 +3378,13 @@
       document.title = `${titles[id]} | FRAME`;
       navigation.classList.remove("open");
       menu.setAttribute("aria-expanded", "false");
-      window.scrollTo({ top: 0, behavior: "auto" });
-      if (id === "my-work") { showCategories(); ensureCategoryCards(); }
+      // User-driven navigation scrolls smoothly; refresh/direct links remain
+      // immediate so the requested hash view is restored without a jump.
+      window.scrollTo({
+        top: 0,
+        behavior: focus && !prefersReducedMotion.matches ? "smooth" : "auto"
+      });
+      if (id === "my-work") { showCategories({ scroll: false, animate: focus }); ensureCategoryCards(); }
       if (focus) main.focus({ preventScroll: true });
     }
 
@@ -3372,7 +3392,7 @@
       const open = navigation.classList.toggle("open");
       menu.setAttribute("aria-expanded", String(open));
     });
-    window.addEventListener("hashchange", () => route(true));
+    window.addEventListener("hashchange", () => route(true)); // click/back/forward: smooth transition
     window.history.scrollRestoration = "manual";
     window.addEventListener("pageshow", () => {
       route(false);
@@ -3381,7 +3401,7 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && location.hash === "#my-work") ensureCategoryCards();
     });
-    route();
+    /* Initial route is started after all page and My Work components are initialized. */
 
     /* ---------- Comic popup on click ---------- */
     const POP_COLORS = ["#faff43", "#ff5198", "#67f4e5", "#b198ff"];
@@ -3412,6 +3432,42 @@
     const viewCategories = document.getElementById("view-categories");
     const viewSubcategories = document.getElementById("view-subcategories");
     const viewProjects = document.getElementById("view-projects");
+
+    // Small, GPU-friendly entrance for category, subcategory, and project grids.
+    // Animations are skipped when the visitor requests reduced motion.
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function animateWorkView(view) {
+      if (!view || prefersReducedMotion.matches || typeof view.animate !== "function") return;
+
+      const easing = "cubic-bezier(.22,.61,.36,1)";
+      const entrance = view.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 10px, 0)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" }
+        ],
+        { duration: 360, easing, fill: "both" }
+      );
+      entrance.onfinish = () => entrance.cancel();
+
+      const cards = view.querySelectorAll(".cat-card, .sub-card, .work-card");
+      cards.forEach((card, index) => {
+        const cardAnimation = card.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, 12px, 0)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0)" }
+          ],
+          { duration: 320, delay: Math.min(index * 32, 192), easing, fill: "both" }
+        );
+        cardAnimation.onfinish = () => cardAnimation.cancel();
+      });
+    }
+
+    function scrollWorkToTop() {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion.matches ? "auto" : "smooth"
+      });
+    }
 
     catalog.forEach(cat => {
       const card = document.createElement("button");
@@ -3475,7 +3531,8 @@
       viewProjects.hidden = true;
       viewSubcategories.hidden = false;
       renderCrumb([{ label: "All categories", action: showCategories }, { label: cat.name }]);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      animateWorkView(viewSubcategories);
+      scrollWorkToTop();
     }
 
     /* ---------- Work: project grid ---------- */
@@ -3548,14 +3605,18 @@
         { label: cat.name, action: () => openCategory(cat.id) },
         { label: sub.name }
       ]);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      animateWorkView(viewProjects);
+      scrollWorkToTop();
     }
 
-    function showCategories() {
+    function showCategories(options = {}) {
+      const { scroll = true, animate = true } = options;
       viewSubcategories.hidden = true;
       viewProjects.hidden = true;
       viewCategories.hidden = false;
       renderCrumb([{ label: "All categories" }]);
+      if (animate) animateWorkView(viewCategories);
+      if (scroll) scrollWorkToTop();
     }
 
     function renderCrumb(parts) {
@@ -4406,6 +4467,10 @@
 
       visibilityObserver.observe(heroPlayer);
     })();
+
+    // Initial load/reload routing: run only after every const/DOM reference
+    // and the complete My Work category renderer have been initialized.
+    route(false);
 
 </script>
 </body>
