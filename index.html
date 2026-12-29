@@ -3085,6 +3085,19 @@
     // CATEGORIES -> SUBCATEGORIES -> PROJECTS
     const catalog = [
       {
+        id: "long-form",
+        name: "Long-Form Videos",
+        kicker: "3:00 and up",
+        blurb: "Clear, engaging long-form edits that keep the story moving without losing the detail",
+        color: "#9673ff",
+        comic: "EPIC",
+        subs: [
+          { id: "talking-head", name: "Talking-Head Tutorial/Explainer", blurb: "A presenter-led edit with purposeful cuts, helpful graphics, and a clear flow", comic: "EXPLAIN" },
+          { id: "podcast-interview", name: "Podcast/Interview Full Episode Edit", blurb: "A full conversation edited for clarity, pace, natural reactions, and strong audio", comic: "TALK" },
+          { id: "product-saas", name: "Product/SaaS Walkthrough", blurb: "A product walkthrough that makes features and user flows easy to understand", comic: "HOW-TO" }
+        ]
+      },
+      {
         id: "short-form",
         name: "Short-Form Videos",
         kicker: "0:07 to 1:00",
@@ -3108,20 +3121,7 @@
         subs: [
           { id: "long-form-concert", name: "Long-Form Concert Video Editing", blurb: "Full-length concert edits that preserve the energy, flow, and atmosphere of a live performance", comic: "FULL SET" },
           { id: "short-form-concert", name: "Short-Form Concert Video Editing", blurb: "Punchy vertical and short edits that bring the biggest moments of a concert to life", comic: "QUICK CUT" },
-          { id: "live-performance-highlights", name: "Live Performance Highlights", blurb: "A focused collection of standout performances, crowd reactions, and memorable stage moments", comic: "HIGHLIGHTS" }
-        ]
-      },
-      {
-        id: "long-form",
-        name: "Long-Form Videos",
-        kicker: "3:00 and up",
-        blurb: "Clear, engaging long-form edits that keep the story moving without losing the detail",
-        color: "#9673ff",
-        comic: "EPIC",
-        subs: [
-          { id: "talking-head", name: "Talking-Head Tutorial/Explainer", blurb: "A presenter-led edit with purposeful cuts, helpful graphics, and a clear flow", comic: "EXPLAIN" },
-          { id: "podcast-interview", name: "Podcast/Interview Full Episode Edit", blurb: "A full conversation edited for clarity, pace, natural reactions, and strong audio", comic: "TALK" },
-          { id: "product-saas", name: "Product/SaaS Walkthrough", blurb: "A product walkthrough that makes features and user flows easy to understand", comic: "HOW-TO" }
+          { id: "concert-aftermovies", name: "Concert Aftermovies", blurb: "Cinematic recaps that capture the atmosphere, emotion, and story of an event", comic: "AFTERMOVIE" }
         ]
       },
       {
@@ -3186,7 +3186,7 @@
 
       { sub: "long-form-concert", title: "Live Music Visual Production", cover: "LIVE MUSIC<br>VISUALS", label: "Concert visual production", color: "#65b8ff", description: "A live music visual production capturing the atmosphere, performance, and energy of the event", video: "videos/Concert%20%26%20Celebration%20Films/long-form%20concert.mp4", poster: "" },
       { sub: "short-form-concert", title: "Concert Social Cut", cover: "LIVE<br>ENERGY", label: "Short-form concert edit", color: "#ff5198", description: "A high-impact short-form edit built around the strongest moments, crowd energy, and rhythm of the performance", video: "videos/Concert%20%26%20Celebration%20Films/short-form%20concert.mp4", poster: "" },
-      { sub: "live-performance-highlights", title: "Live Performance Highlights", cover: "ON<br>STAGE", label: "Performance highlights", color: "#67f4e5", description: "A highlight edit bringing together standout stage moments, audience reactions, and the atmosphere of the show", video: "", poster: "" },
+      { sub: "concert-aftermovies", title: "Concert Aftermovies", cover: "AFTER<br>MOVIE", label: "Concert aftermovie", color: "#67f4e5", description: "A cinematic concert aftermovie capturing the event atmosphere, live energy, and memorable moments", video: "videos/Concert%20%26%20Celebration%20Films/concert%20new%20edited%20file%20full%20edited%20once.mp4", poster: "" },
     ];
 
     const pages = [...document.querySelectorAll(".page")];
@@ -4475,3 +4475,6 @@
 </script>
 </body>
 </html>
+
+
+
