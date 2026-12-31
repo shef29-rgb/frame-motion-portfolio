@@ -2948,6 +2948,54 @@
             <div><strong>Creator Project</strong><small>Illustrative sample / Creator video</small></div>
           </div>
         </article>
+        <article class="glass card review" data-tilt>
+          <div class="quote-icon" aria-hidden="true">&ldquo;</div>
+          <blockquote>We had hours of interviews and footage, so shaping it into one clear story felt like a big task. The final documentary had a natural flow, and the emotional moments were given enough space instead of being rushed.</blockquote>
+          <div class="review-person">
+            <div class="avatar" aria-hidden="true">04</div>
+            <div><strong>Documentary Project</strong><small>Illustrative sample / Documentary film</small></div>
+          </div>
+        </article>
+        <article class="glass card review" data-tilt>
+          <div class="quote-icon" aria-hidden="true">&ldquo;</div>
+          <blockquote>The final film captured the atmosphere of the night so well. The performance shots, crowd reactions, and music all came together naturally. It actually brought back the feeling of being there.</blockquote>
+          <div class="review-person">
+            <div class="avatar" aria-hidden="true">05</div>
+            <div><strong>Concert Film Project</strong><small>Illustrative sample / Concert aftermovie</small></div>
+          </div>
+        </article>
+        <article class="glass card review" data-tilt>
+          <div class="quote-icon" aria-hidden="true">&ldquo;</div>
+          <blockquote>I wanted the conversation to feel relaxed, but not drag. The pauses were cleaned up, the audio felt balanced, and the edits kept things moving without making the podcast sound overly produced.</blockquote>
+          <div class="review-person">
+            <div class="avatar" aria-hidden="true">06</div>
+            <div><strong>Podcast Production</strong><small>Illustrative sample / Podcast episode</small></div>
+          </div>
+        </article>
+        <article class="glass card review" data-tilt>
+          <div class="quote-icon" aria-hidden="true">&ldquo;</div>
+          <blockquote>The reels finally feel like they have a proper rhythm. The opening gets to the point quickly, the captions are easy to read, and the cuts keep the energy up without making everything feel too hectic.</blockquote>
+          <div class="review-person">
+            <div class="avatar" aria-hidden="true">07</div>
+            <div><strong>Social Content Project</strong><small>Illustrative sample / Reels</small></div>
+          </div>
+        </article>
+        <article class="glass card review" data-tilt>
+          <div class="quote-icon" aria-hidden="true">&ldquo;</div>
+          <blockquote>Keeping a longer video interesting while making the story easy to follow is not simple. The edit felt well structured, the transitions between sections made sense, and the pacing stayed comfortable throughout.</blockquote>
+          <div class="review-person">
+            <div class="avatar" aria-hidden="true">08</div>
+            <div><strong>Long-Form Video Project</strong><small>Illustrative sample / YouTube video</small></div>
+          </div>
+        </article>
+        <article class="glass card review" data-tilt>
+          <div class="quote-icon" aria-hidden="true">&ldquo;</div>
+          <blockquote>The short edit feels much more focused now. The hook lands quickly, the sound details add impact, and nothing stays on screen longer than it needs to. It feels energetic but still easy to watch.</blockquote>
+          <div class="review-person">
+            <div class="avatar" aria-hidden="true">09</div>
+            <div><strong>Short-Form Edit Project</strong><small>Illustrative sample / Short-form video</small></div>
+          </div>
+        </article>
       </div>
       <div class="glass banner">
         <div>
@@ -4284,54 +4332,38 @@
     document.getElementById("year").textContent = new Date().getFullYear();
 
     function gmailComposeUrl(to, subject = "", body = "") {
-      const params = new URLSearchParams({ view: "cm", fs: "1", to, su: subject, body });
+      const params = new URLSearchParams({
+        view: "cm",
+        fs: "1",
+        to,
+        su: subject,
+        body
+      });
       return `https://mail.google.com/mail/?${params.toString()}`;
     }
 
-    function gmailAppComposeUrl(to, subject = "", body = "") {
-      const params = new URLSearchParams({ to, subject, body });
-      return `googlegmail:///co?${params.toString()}`;
-    }
-
-    // Prefer the Gmail app on mobile. If the app is not installed or does not open,
-    // fall back to the Gmail compose page in the browser. Desktop uses Gmail web.
+    // Use Gmail's regular HTTPS compose page instead of an app-specific URL.
+    // This avoids mobile deep-link delays and lets the browser handle navigation.
     function openGmailCompose(to, subject = "", body = "") {
-      const webUrl = gmailComposeUrl(to, subject, body);
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const composeUrl = gmailComposeUrl(to, subject, body);
 
-      if (!isMobile) {
-        window.open(webUrl, "_blank", "noopener,noreferrer");
+      // Open synchronously during the user's click/submit gesture.
+      // If pop-ups are blocked, continue in the current tab instead of failing silently.
+      const composeWindow = window.open(composeUrl, "_blank");
+      if (composeWindow) {
+        try { composeWindow.opener = null; } catch (_) {}
         return;
       }
 
-      let appOpened = false;
-      const clearFallback = () => window.clearTimeout(fallbackTimer);
-      const onVisibilityChange = () => {
-        if (document.hidden) {
-          appOpened = true;
-          clearFallback();
-          document.removeEventListener("visibilitychange", onVisibilityChange);
-        }
-      };
-
-      document.addEventListener("visibilitychange", onVisibilityChange);
-      const fallbackTimer = window.setTimeout(() => {
-        document.removeEventListener("visibilitychange", onVisibilityChange);
-        if (!appOpened && !document.hidden) window.location.href = webUrl;
-      }, 1400);
-
-      window.location.href = gmailAppComposeUrl(to, subject, body);
+      window.location.assign(composeUrl);
     }
 
     const emailLink = document.getElementById("email-link");
     emailLink.href = gmailComposeUrl(CONTACT_EMAIL);
     emailLink.target = "_blank";
     emailLink.rel = "noopener noreferrer";
-    emailLink.addEventListener("click", event => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      openGmailCompose(CONTACT_EMAIL);
-    });
+    // Keep the email link as a normal browser link. Do not intercept the click
+    // or force an app URL; the browser opens Gmail compose directly.
     document.getElementById("email-label").textContent = `${CONTACT_EMAIL} \u2197`;
 
     const budgetPop = document.getElementById("budget-pop");
@@ -4475,6 +4507,3 @@
 </script>
 </body>
 </html>
-
-
-
